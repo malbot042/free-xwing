@@ -2,6 +2,10 @@
 
 Simulador de vuelo arcade en 3D con la jugabilidad de [free-wing](../free-wing): pilotas el **Vencejo**, un caza de ataque, solo con el teclado, sobre planetas, la superficie de una fortaleza orbital y un cinturón de asteroides. Cumples misiones de ataque con láser, misiles, bombas y cohetes, esquivas las defensas con señuelos y aterrizas en la base para repostar y rearmar.
 
+**Juega en el navegador:** https://malbot042.github.io/free-xwing/
+
+![Título al atardecer sobre Vharis](docs/screenshots/titulo.jpg)
+
 HTML y JavaScript con [three.js](https://threejs.org) (r187, incluido en `vendor/three/`, licencia MIT). Sin compilación ni dependencias que instalar.
 
 ## Cómo jugar
@@ -41,6 +45,17 @@ En el título eliges el mundo con **1** a **5** (o con las flechas) y pulsas **E
 3. **Ondra:** luna selvática con bosques, lagos y colinas, bajo un enorme gigante gaseoso. Objetivos: búnkeres, convoyes, depósitos y una torre de comunicaciones.
 4. **Ciudadela:** la superficie metálica de una fortaleza orbital, cruzada por trincheras de 120 m de profundidad. Las paredes son sólidas y te cubren del fuego enemigo. Objetivos: respiraderos térmicos y depósitos en el fondo de las trincheras, radares y torres arriba.
 5. **Cinturón de Kessa:** espacio profundo entre asteroides (sólidos). La base es la cubierta de vuelo de un portanaves. Objetivos: contenedores de carga, una estación minera y una antena, sobre plataformas flotantes.
+
+## Capturas
+
+| | |
+|---|---|
+| ![Ataque con misiles y cohetes a la refinería de Vharis, con un misil enemigo persiguiéndote](docs/screenshots/ataque-vharis.jpg) | ![Virando sobre los bosques y lagos de Ondra](docs/screenshots/ondra.jpg) |
+| **Vharis:** ataque a la refinería mientras un lanzamisiles te persigue | **Ondra:** bosques, lagos y nubes |
+| ![Vuelo rasante dentro de una trinchera de la Ciudadela](docs/screenshots/ciudadela.jpg) | ![Aproximación al portanaves en el cinturón de Kessa](docs/screenshots/kessa.jpg) |
+| **Ciudadela:** dentro de una trinchera | **Cinturón de Kessa:** aproximación al portanaves |
+| ![Ícaro de noche, con ventisca](docs/screenshots/icaro-noche.jpg) | |
+| **Ícaro:** de noche y con ventisca | |
 
 ## Jugabilidad (la de free-wing)
 

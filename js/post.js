@@ -51,10 +51,28 @@ export class Post {
     this.target.setSize(Math.round(width * dpr), Math.round(height * dpr));
   }
 
-  render(scene, camera, crt) {
+  /** `extra` draws a second scene into a corner: {scene, camera, rect: [x, y from bottom, w, h] in pixels}. */
+  render(scene, camera, crt, extra = null) {
     const r = this.renderer;
     r.setRenderTarget(this.target);
     r.render(scene, camera);
+    if (extra) {
+      const t = this.target, [x, y, w, h] = extra.rect.map(Math.round);
+      t.viewport.set(x, y, w, h);
+      t.scissor.set(x, y, w, h);
+      t.scissorTest = true;
+      r.setRenderTarget(t);
+      r.autoClear = false;
+      const clear = r.getClearColor(new THREE.Color()), alpha = r.getClearAlpha();
+      r.setClearColor(0x03060f, 1);
+      r.clear(true, true, false);
+      r.render(extra.scene, extra.camera);
+      r.setClearColor(clear, alpha);
+      r.autoClear = true;
+      t.viewport.set(0, 0, t.width, t.height);
+      t.scissor.set(0, 0, t.width, t.height);
+      t.scissorTest = false;
+    }
     r.setRenderTarget(null);
     this.material.uniforms.crt.value = crt ? 1 : 0;
     r.render(this.scene, this.camera);

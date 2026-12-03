@@ -1,10 +1,10 @@
 # Alas Libres: Frontera (free-xwing)
 
-Simulador de vuelo arcade en 3D con la jugabilidad de [free-wing](../free-wing): pilotas el **Vencejo**, un caza de ataque, solo con el teclado, sobre planetas, la superficie de una fortaleza orbital y un cinturón de asteroides. Cumples misiones de ataque con láser, misiles, bombas y cohetes, esquivas las defensas con señuelos y aterrizas en la base para repostar y rearmar.
+Combate espacial en 3D con el mundo y las reglas de xwing (bandos, cazas, misiones, entrenamiento, panel de mando) y el control por teclado de [free-wing](../free-wing). Pilotas un caza de la **Coalición Libre** o del **Dominio de Kaar** en el espacio, sobre la superficie de una fortaleza orbital o entre las nubes de un gigante gaseoso. Todos los bandos, cazas, naves y lugares son originales de este juego.
 
 **Juega en el navegador:** https://malbot042.github.io/free-xwing/
 
-![Título al atardecer sobre Vharis](docs/screenshots/titulo.jpg)
+![Menú principal](docs/screenshots/menu.jpg)
 
 HTML y JavaScript con [three.js](https://threejs.org) (r187, incluido en `vendor/three/`, licencia MIT). Sin compilación ni dependencias que instalar.
 
@@ -17,74 +17,98 @@ python3 -m http.server 8000
 # y abre http://localhost:8000
 ```
 
-También funciona tal cual en GitHub Pages.
+También funciona tal cual en GitHub Pages. El sonido y la música arrancan con la primera tecla que pulses.
 
-En el título eliges el mundo con **1** a **5** (o con las flechas) y pulsas **Espacio**. El sonido arranca con la primera tecla que pulses.
-
-| Tecla | Acción |
-|---|---|
-| Flecha abajo / arriba | Subir / bajar el morro (como un joystick; se puede invertir en Opciones) |
-| Flecha izquierda / derecha | Alabear: al ladearse, el caza gira |
-| W / S | Más / menos motor (en tierra, S frena) |
-| Espacio (mantener) | Cañones láser |
-| M | Disparar el arma secundaria |
-| X | Cambiar de arma secundaria: misiles, bombas, cohetes |
-| Tab | Cambiar de blanco fijado |
-| F | Soltar señuelos |
-| C | Cámara de persecución o cámara de arma |
-| I | Mostrar u ocultar instrumentos, radar y minimapa |
-| N | Activar o silenciar el sonido |
-| O | Opciones (en el título y en pausa) |
-| P o Esc | Pausa (Q en pausa: volver al menú) |
-| R | Salir con el siguiente caza tras estrellarte |
-
-## Mundos
-
-1. **Vharis:** planeta desértico con dunas, mesetas de paredes sólidas y salinas con cristales. Un gigante gaseoso anillado en el cielo. Objetivos: una refinería, torres de extracción y blindados.
-2. **Ícaro:** mundo helado con lagos congelados y rocas, dos lunas en el cielo. Objetivos: un generador de escudo, radares, orugas de asalto y depósitos.
-3. **Ondra:** luna selvática con bosques, lagos y colinas, bajo un enorme gigante gaseoso. Objetivos: búnkeres, convoyes, depósitos y una torre de comunicaciones.
-4. **Ciudadela:** la superficie metálica de una fortaleza orbital, cruzada por trincheras de 120 m de profundidad. Las paredes son sólidas y te cubren del fuego enemigo. Objetivos: respiraderos térmicos y depósitos en el fondo de las trincheras, radares y torres arriba.
-5. **Cinturón de Kessa:** espacio profundo entre asteroides (sólidos). La base es la cubierta de vuelo de un portanaves. Objetivos: contenedores de carga, una estación minera y una antena, sobre plataformas flotantes.
-
-## Capturas
+**Menú → hangar → combate.** En el menú eliges modo con las flechas y Enter (o con 1 a 5). En el hangar eliges bando, nave, rival o misión, escenario y dificultad, y despegas con Enter. Al terminar, Enter vuelve al hangar, R repite y Esc va al menú. Todo se maneja con el teclado y las elecciones se recuerdan.
 
 | | |
 |---|---|
-| ![Ataque con misiles y cohetes a la refinería de Vharis, con un misil enemigo persiguiéndote](docs/screenshots/ataque-vharis.jpg) | ![Virando sobre los bosques y lagos de Ondra](docs/screenshots/ondra.jpg) |
-| **Vharis:** ataque a la refinería mientras un lanzamisiles te persigue | **Ondra:** bosques, lagos y nubes |
-| ![Vuelo rasante dentro de una trinchera de la Ciudadela](docs/screenshots/ciudadela.jpg) | ![Aproximación al portanaves en el cinturón de Kessa](docs/screenshots/kessa.jpg) |
-| **Ciudadela:** dentro de una trinchera | **Cinturón de Kessa:** aproximación al portanaves |
-| ![Ícaro de noche, con ventisca](docs/screenshots/icaro-noche.jpg) | |
-| **Ícaro:** de noche y con ventisca | |
+| ![Hangar](docs/screenshots/hangar.jpg) | ![Combate](docs/screenshots/combate.jpg) |
 
-## Jugabilidad (la de free-wing)
+### Modos
 
-- **Misiones** de 10 objetivos, incluidas sus defensas; al destruirlos todos, 1.000 puntos más un extra por rapidez y empieza la siguiente con más defensas.
-- **Cazas por partida:** 5 en fácil, 4 en normal, 3 en difícil. **Récord** por mundo y dificultad, guardado en el navegador.
-- **Armas:** láser (1.200 disparos), 6 misiles que se fijan solos al blanco más centrado, 6 bombas con mira **CCIP** y 38 cohetes en ráfagas de 4.
-- **Defensas:** torretas antiaéreas (flak que estalla cerca de ti) y lanzamisiles que te persiguen; los **señuelos (F)** los desvían. La zona de la base es segura.
-- **Base:** aterriza (o posa el caza en la cubierta del portanaves) y frena hasta pararte para repostar, rearmar y reparar. Guía de aproximación tipo ILS y luces PAPI.
-- **Vuelo:** el modelo arcade de free-wing: subir cuesta velocidad, picar la da, en los virajes cerrados se pierde altura y por debajo de unos 210 km/h entras en pérdida.
+| Modo | Descripción |
+|---|---|
+| **[1] Entrenamiento** | Dianas fijas y móviles (T nuevas, O armarlas), circuito de 10 anillos con récord (G lo reinicia), torpedos que se recargan y sin muerte. |
+| **[2] Duelo 1 vs 1** | Tu caza contra un as enemigo (eliges cuál) al mejor de tres rondas. El as tiene un 15 % más de casco; en difícil apunta como un as. |
+| **[3] Batalla 5 vs 5** | Tu escuadrón contra el del otro bando. Si caes, Enter para pilotar a un compañero vivo. |
+| **[4] Misiones** | Cinco misiones, con textos y objetivos según tu bando. |
+| **[5] Opciones** | Volumen, música, motores, sonido, eje de cabeceo, campo de visión, CRT, mapa del panel y pantalla completa. |
 
-## Opciones
+### Misiones
 
-Dificultad, volumen, eje de cabeceo, distancia de visión, momento del día (día, atardecer, noche), clima (despejado, niebla, tormenta: lluvia, nieve o arena según el mundo), pantalla completa, instrumentos y efecto monitor CRT. En Ciudadela y Kessa la luz es siempre la del espacio.
+| Misión | Objetivo |
+|---|---|
+| **Patrulla** | Eliminar tres oleadas de cazas con tu escuadrón. |
+| **Escolta** | Proteger tres transportes hasta el punto de salto: al menos dos deben llegar. |
+| **Asalto** | Destruir los generadores de escudo de una nave capital y después su casco (un acorazado del Dominio, o una fragata y una corbeta de la Coalición). |
+| **Defensa** | Resistir 3 minutos de ataques de bombarderos sobre tu estación. |
+| **Recuperación** | Recoger cinco contenedores de datos en un campo de asteroides y volver al punto de salto. |
+
+### Controles
+
+| Tecla | Acción |
+|---|---|
+| ↑ / ↓ | Subir / bajar el morro (por defecto como un joystick; se invierte en Opciones). Se pueden hacer rizos completos |
+| ← / → | Girar |
+| A / D | Voltear la nave sobre su eje, sin límite: boca abajo se queda así hasta que vuelvas a voltear; cerca de la posición derecha se endereza sola |
+| Q / E | Tonel de esquiva a izquierda o derecha (gasta energía; durante el giro los láseres no te tocan) |
+| W / S | Acelerar / frenar (sin tocar nada, velocidad de crucero) |
+| Espacio (mantener) | Láser. Con un blanco cerca de la línea del morro, los cañones apuntan solos a su punto de anticipación (la mira se pone roja: ENFOCADO) |
+| M o F | Torpedo o misil: con el blanco blocado lo persigue |
+| Mayúsculas | Turbo |
+| R · Tab · Y | Fijar el enemigo más cercano al morro · el siguiente · el que te ataca. Sin blanco, se fija solo el que tengas delante |
+| 1 · 2 · 3 | Órdenes a la escuadra: atacar mi blanco · cubrirme · libre |
+| Z · N | Campo de visión · sonido |
+| P o Esc | Pausa: continuar, reiniciar, opciones, hangar, menú |
+| Enter | Pilotar a un compañero cuando caes |
+
+## Bandos y cazas
+
+| Coalición Libre | | Dominio de Kaar | |
+|---|---|---|---|
+| **Lanza** | Caza polivalente: 4 cañones, escudos y torpedos | **Espina** | Caza de línea: ágil, sin escudos |
+| **Vencejo** | Interceptor, el más rápido de la Coalición | **Aguijón** | Interceptor con cuatro cañones, el más rápido del Dominio |
+| **Albatros** | Cazabombardero lento y duro, con artillero de cola automático | **Mazo** | Bombardero en ala volante, con bombas de plasma |
+| **Martillo** | Caza de asalto blindado, con mucha potencia de fuego | **Cuchilla** | Caza de élite con escudos |
+
+Los cazas de la Coalición tienen escudos; los del Dominio no, pero giran mejor y aguantan más. Las armas secundarias (torpedos de plasma, misiles de impacto, bombas de plasma) se recargan solas.
+
+## Escenarios
+
+| Escenario | Qué hay |
+|---|---|
+| Espacio profundo | Nebulosas, estrellas lejanas y asteroides dispersos |
+| Gigante de Vael | Un gigante gaseoso naranja con anillos y su luna selvática |
+| Kharim | Un planeta desértico debajo y su luna roja |
+| Sistema Ícaro | El planeta helado y un campo de asteroides muy denso |
+| Ondra | La luna forestal y su gigante gaseoso azul |
+| Ciudadela | A ras de una fortaleza orbital: paneles, torres y una trinchera por la que se puede volar (paredes y suelo sólidos) |
+| Atmósfera de Vael | Cielo anaranjado y un mar de nubes sin fondo |
+| Ícaro (superficie) | Llanuras heladas con rocas y nieve |
+
+| | |
+|---|---|
+| ![Asalto a un acorazado](docs/screenshots/asalto.jpg) | ![Dentro de la trinchera de la Ciudadela](docs/screenshots/trinchera.jpg) |
+| ![Entrenamiento: anillos y dianas](docs/screenshots/entrenamiento.jpg) | ![Atmósfera de Vael](docs/screenshots/nubes.jpg) |
+
+## Panel de mando
+
+El salpicadero de xwing, con pantallas empotradas: **NAVE** (esquema con el anillo de escudos y los impactos), **SISTEMAS** (velocímetro, escudo, casco, energía y altímetro), **ARMAS** (condensadores del láser, tubos de torpedos, tonel y orden de la escuadra), **RADAR**, **MAPA**, **BLANCO** (monitor con la imagen del blanco, escudo, casco y blocaje) y **MISIÓN** (objetivos, reloj y fuerzas). En la vista: escala de cabeceo, corchetes y arco de blocaje, rombo de anticipación, flechas hacia objetivos fuera de la vista y avisos de amenaza (te marca, te están blocando, te han blocado, misil).
 
 ## Código
 
 | Archivo | Contenido |
 |---|---|
-| `js/config.js` | Constantes: vuelo, armas, defensas, misiones, dificultad |
-| `js/scenarios.js` | Los cinco mundos: relieve, colores, decorado, base y objetivos |
-| `js/world.js` | Mundo procedural por casillas, alturas y colisiones |
-| `js/terrain.js` | Terreno y decorado en three.js, por bloques alrededor de la cámara |
-| `js/sky.js`, `js/atmosphere.js` | Cielo, sol, planetas, estrellas, niebla y luces |
-| `js/models.js` | Modelos hechos con primitivas: el caza, los objetivos, la base y el portanaves |
-| `js/plane.js`, `js/weapons.js`, `js/enemies.js` | Modelo de vuelo, armas y defensas (lógica de free-wing) |
-| `js/fx.js` | Humo, fuego, restos, disparos y misiles |
-| `js/post.js` | Antialiasing y resplandor del efecto CRT |
-| `js/hud.js`, `js/instruments.js`, `js/radar.js`, `js/menu.js` | Interfaz en un canvas 2D sobre la escena |
-| `js/sound.js`, `js/storage.js` | Sonido sintetizado, ajustes y récords |
-| `js/game.js` | Estados, cámara, entrada y bucle principal |
+| `js/main.js` | Bucle principal, estados y entrada de teclado |
+| `js/xw/data.js` | Bandos, cazas, armas, naves capitales, modos, misiones, dificultad y escenarios |
+| `js/xw/sim.js` | Simulación portada de xwing: vuelo, armas, daño, naves capitales, asteroides, IA, modos y misiones; control por teclado |
+| `js/xw/view.js` | La simulación en three.js: cielo, suelo, cazas, naves, asteroides, disparos, partículas y cámara de persecución |
+| `js/xw/models.js` | Modelos 3D originales de los cazas, dianas, naves capitales y asteroides |
+| `js/xw/cockpit.js` | HUD y panel de mando |
+| `js/xw/menus.js` | Menú, hangar, pausa, opciones y resultado |
+| `js/xw/audio.js` | Efectos y música sintetizados |
+| `js/sky.js`, `js/fx.js`, `js/post.js`, `js/camera.js` | Cielo y planetas, capas de efectos, antialiasing y resplandor, cámara |
+| `js/storage.js` | Opciones guardadas en el navegador |
 
-El HUD es un canvas 2D encima del canvas WebGL, y las líneas de barrido, las franjas de fósforo y el viñeteado del CRT son una capa CSS: así no hay que subir el HUD a la GPU en cada fotograma.
+El HUD es un canvas 2D encima del canvas WebGL, y las líneas de barrido del CRT son una capa CSS.

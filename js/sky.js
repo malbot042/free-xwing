@@ -147,12 +147,14 @@ export class Sky {
       const d = direction(p.az, p.el);
       const radius = PLANET_DISTANCE * Math.tan(rad(p.size));
       const material = new THREE.MeshLambertMaterial({ fog: false });
-      if (p.bands) material.map = bandTexture(p.color);
+      if (p.map) material.map = p.map;
+      else if (p.bands) material.map = bandTexture(p.color);
       else srgb(p.color, material.color);
       const planet = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), material);
       planet.scale.setScalar(radius);
       planet.position.copy(d).multiplyScalar(PLANET_DISTANCE);
       planet.rotation.z = 0.35;
+      planet.rotation.y = p.spin || 0;
       planet.renderOrder = -7;
       this.planets.add(planet);
       if (p.ring) {

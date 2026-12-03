@@ -132,3 +132,11 @@ export const DIFFICULTIES = {
 };
 
 export const GRAVITY = 9.81;
+
+// Gravity where you fly now: 0 in space, where nothing falls and slowing down leaves you floating.
+export const PHYS = { g: GRAVITY, space: false };
+
+export function setSpace(space) {
+  PHYS.space = space;
+  PHYS.g = space ? 0 : GRAVITY;
+}

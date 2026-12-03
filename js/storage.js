@@ -34,6 +34,15 @@ export class Settings {
     this.instruments = true;
     this.crt = true; // old-monitor effect
     this.difficulty = "normal";
+    this.engine = 40; // 0..100: engine loudness, on top of the volume
+    this.music = 60; // 0..100
+    this.fovI = 1; // field of view: index into the camera's list
+    // Hangar choices
+    this.mode = 1; // index into MODES
+    this.faction = "lib";
+    this.ship = 0;
+    this.mission = 0;
+    this.scenario = 0;
   }
 
   /** Saved settings, or defaults for anything missing or unreadable. */
@@ -48,6 +57,14 @@ export class Settings {
     if (!TIMES_OF_DAY.includes(s.timeOfDay)) s.timeOfDay = "día";
     if (!WEATHERS.includes(s.weather)) s.weather = "despejado";
     if (!(s.difficulty in DIFFICULTIES)) s.difficulty = "normal";
+    s.engine = clamp(s.engine, 0, 100);
+    s.music = clamp(s.music, 0, 100);
+    s.fovI = clamp(Math.trunc(s.fovI), 0, 3);
+    if (s.faction !== "lib" && s.faction !== "dom") s.faction = "lib";
+    s.mode = clamp(Math.trunc(s.mode), 0, 2);
+    s.ship = clamp(Math.trunc(s.ship), 0, 2);
+    s.mission = clamp(Math.trunc(s.mission), 0, 4);
+    s.scenario = clamp(Math.trunc(s.scenario), 0, 4);
     s.fullscreen = false; // a page can only go fullscreen after a key press
     return s;
   }

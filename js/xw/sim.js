@@ -38,7 +38,7 @@ let ents = [], shots = [], torps = [], parts = [], fx = [], pickups = [], gates 
 let player = null;
 const diff = () => DIFFS[G.diffI];
 const scene = () => SCENES[G.sceneI] || SCENES[0];
-// suelo de la capa de combate (y la zanja de la Estrella de la Muerte, 100 m más honda)
+// suelo de la capa de combate (y la trinchera de la Ciudadela, 100 m más honda)
 const TRENCH_W = 60, TRENCH_D = 100;
 const floorBase = () => scene().floor != null ? scene().floor : -(ZMAX + 90);
 const floorAt = (x, y) => floorBase() - (scene().trench && Math.abs(y) < TRENCH_W ? TRENCH_D : 0);
@@ -60,7 +60,7 @@ function rockDensityAt(cx, cy) {
   let d = fbm(cx * 0.32 + 50, cy * 0.32 + 50, G.seed % 97);
   let n = d > 0.6 ? (d - 0.6) * 70 : (hash(cx * 7 + G.seed, cy * 13) < 0.12 ? 1 : 0);
   // campo forzado por la misión (recuperación)
-  n *= scene().rocks;   // el escenario: más rocas junto a Hoth, ninguna en la atmósfera
+  n *= scene().rocks;   // el escenario: más rocas en el Sistema Ícaro, ninguna en la atmósfera
   if (G.field) { const dx = (cx + 0.5) * CELL - G.field.x, dy = (cy + 0.5) * CELL - G.field.y; if (Math.hypot(dx, dy) < G.field.r) n = Math.max(n, 9); }
   // zonas despejadas (bases, salida)
   for (const c of G.clear || []) if (Math.hypot((cx + 0.5) * CELL - c.x, (cy + 0.5) * CELL - c.y) < c.r + CELL * 0.7) n = 0;
@@ -250,7 +250,7 @@ function shipPhysics(s, dt) {
   const fl = floorAt(s.x, s.y);
   if (s.z < fl) {
     s.z = fl;
-    // suelo sólido (Hoth, Estrella de la Muerte): rozarlo daña y la nave rebota hacia arriba
+    // suelo sólido (Ciudadela, superficie de Ícaro): rozarlo daña y la nave rebota hacia arriba
     if (scene().solid && s.vz < -25 && !drone) {
       damage(s, -s.vz * 0.12, s.x, s.y, null); spark(s.x, s.y, scene().ground === 'snow' ? '#ffffff' : '#ffd080', 10, 140, s.z);
       if (s === player) { SFX.small(0.8); G.shake = Math.max(G.shake, 4); }
@@ -334,7 +334,7 @@ function updateLock(s, dt) {
   s.locked = s.lock >= 1;
   if (s === player) { if (s.locked && !was) SFX.lock(); else if (ok && !s.locked && G.frame % 9 === 0) SFX.locking(); }
 }
-// artillero de cola del Y-WING
+// artillero de cola del ALBATROS
 function turretGunner(s, dt) {
   s.turretCd -= dt; if (s.turretCd > 0) return;
   let best = null, bd = 430;

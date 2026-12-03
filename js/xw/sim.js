@@ -285,7 +285,21 @@ function shipPhysics(s, dt) {
   s.x += s.vx * dt; s.y += s.vy * dt;
   s.th = approach(s.th, clamp(s.v / t.spd - 0.2, 0, 1) + (boosting ? 0.6 : 0), dt * 4);
   if (boosting) s.energy -= 26 * dt; else s.energy = Math.min(100, s.energy + 24 * dt);
-  if (t.shield && G.t - s.hitT > 5) s.shield = Math.min(t.shield, s.shield + t.shield * 0.05 * dt);
+  // power to the engines and the lasers comes out of the shields (every fighter, player or AI):
+  // - turbo: they drain 12 %/s, and after it they do not recharge until back down to cruise speed
+  // - accelerating (W, or the AI opening the throttle): they are held to 75 % of their maximum
+  // - firing in a sustained stream (laser heat, not single taps): held 10 % lower
+  s.heat = Math.max(0, (s.heat || 0) - dt);
+  if (s.heat > 1) s.hot = true; else if (s.heat < 0.5) s.hot = false;
+  if (boosting && t.shield) s.shLock = true;
+  else if (s.shLock && s.v <= cruise * 1.05) s.shLock = false;
+  const cap = t.shield * (1 - (I.th > 0 ? 0.25 : 0) - (s.hot ? 0.1 : 0));
+  s.shCap = cap;
+  s.shDiv = !!t.shield && (boosting || s.shield > cap + 0.01);   // draining right now
+  if (boosting && t.shield) s.shield = Math.max(0, s.shield - t.shield * 0.12 * dt);
+  else if (t.shield && s.shield > cap) s.shield = Math.max(cap, s.shield - t.shield * 0.15 * dt);
+  else if (t.shield && !s.shLock && G.t - s.hitT > 5) s.shield = Math.min(cap, s.shield + t.shield * 0.05 * dt);
+  s.shHold = !boosting && !!s.shLock && s.shield < cap;   // after the turbo, still too fast to recharge
   // las armas secundarias se recargan solas: nunca se agotan del todo
   const td = TORP[t.torp]; if (td && s.torps < t.nt) { s.torpR = (s.torpR || 0) + dt / td.rech; if (s.torpR >= 1) { s.torpR = 0; s.torps++; } } else s.torpR = 0;
   s.cd -= dt; s.tcd -= dt; s.flash = Math.max(0, s.flash - dt * 5); s.shFlash = Math.max(0, s.shFlash - dt * 4);
@@ -303,6 +317,7 @@ function fireLasers(s) {
   const t = s.t, g = t.gun;
   if (s.cd > 0 || s.energy < g.cost) return false;
   s.cd = g.cd; s.energy -= g.cost;
+  s.heat = Math.min(2, (s.heat || 0) + 0.3);   // laser heat: a sustained stream holds the shields lower
   const F = FAC[s.fac] || { laser: '#ff60ff', core: '#ffe0ff', gl: 'p' };
   // en vista trasera los cañones del jugador siguen al punto de mira (gunDir)
   const gd = s === player && s.gunDir, cp = Math.cos(s.pitch);
@@ -832,11 +847,15 @@ function bodyAxes(s) {
 const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const MOUSE_SENS = 0.0022, AIM_MAX = 0.6;   // radians per pixel; how far the sight may stray from the nose
 // mouse aim: move the sight with the mouse, then steer the nose toward it (pitch and yaw in the
-// fighter's own frame, so it works rolled and upside down). Steering with the keys takes over and
-// the sight rides along with the nose
+// fighter's own frame, so it works rolled and upside down). The mouse only flies while you use it:
+// once it has been still for a moment and the nose has reached the sight, the sight goes back to
+// riding on the nose and the fighter flies exactly as with the keys alone (inertia, auto-levelling,
+// auto-aim). Steering with the keys takes over at any time
+const AIM_IDLE = 0.6;   // seconds without moving the mouse before it lets go
 function mouseSteer(p, dt, M, keys, add) {
   const { f, rt, up } = bodyAxes(p);
-  if (!p.mouseAim || keys) p.mouseAim = { x: f[0], y: f[1], z: f[2] };
+  if (!p.mouseAim || keys) { p.mouseAim = { x: f[0], y: f[1], z: f[2] }; p.aimOn = false; if (keys) { M.dx = M.dy = 0; return; } }
+  if (M.dx || M.dy) p.aimT = G.t;
   // the mouse turns the sight around the fighter's own axes, as the screen shows it
   const k = MOUSE_SENS * (M.sens || 1), yaw = M.dx * k, pit = -M.dy * k * (M.invert ? -1 : 1); M.dx = M.dy = 0;
   let a = [p.mouseAim.x, p.mouseAim.y, p.mouseAim.z];
@@ -846,7 +865,8 @@ function mouseSteer(p, dt, M, keys, add) {
   const tr = Math.tan(er), tu = Math.tan(eu);
   a = [f[0] + rt[0] * tr + up[0] * tu, f[1] + rt[1] * tr + up[1] * tu, f[2] + rt[2] * tr + up[2] * tu];
   const n = Math.hypot(a[0], a[1], a[2]); p.mouseAim = { x: a[0] / n, y: a[1] / n, z: a[2] / n };
-  if (keys) return;
+  p.aimOn = G.t - (p.aimT ?? -9) < AIM_IDLE || Math.hypot(er, eu) > 0.03;
+  if (!p.aimOn) { p.mouseAim = { x: f[0], y: f[1], z: f[2] }; return; }
   // steer: full rate a little off the sight, gentle near it so the nose settles without wobbling
   const g = (e) => clamp(e * 3.2, -1, 1) * (Math.abs(e) < 0.02 ? Math.abs(e) / 0.02 : 1);
   add(g(eu) * 0.9, g(er) * 0.9);
@@ -862,11 +882,12 @@ function mouseStick(p, M, add) {
   const dz = (v) => (Math.abs(v) < 0.08 ? 0 : (v - Math.sign(v) * 0.08) / 0.92), mc = (v) => v * Math.abs(v) * 0.4 + v * 0.6;
   add(-mc(dz(M.sy)) * (M.invert ? -1 : 1), mc(dz(M.sx)));
 }
-// with the mouse, the lasers go where the sight points (the cannons swing within their cone); the
-// auto-aim still helps when the sight is right on a target
+// with the mouse in use, the lasers go where the sight points (the cannons swing within their cone);
+// the auto-aim wins when the sight is near the target it has found. With the mouse idle the auto-aim
+// works exactly as with the keys
 function mouseGuns(p) {
-  const a = p.mouseAim; if (!a) return;
-  if (p.gunDir && p.gunDir.x * a.x + p.gunDir.y * a.y + p.gunDir.z * a.z > Math.cos(0.06)) return;
+  const a = p.mouseAim; if (!a || !p.aimOn) return;
+  if (p.gunDir && p.gunDir.x * a.x + p.gunDir.y * a.y + p.gunDir.z * a.z > Math.cos(0.15)) return;
   const { f } = bodyAxes(p), c = clamp(a.x * f[0] + a.y * f[1] + a.z * f[2], -1, 1), ang = Math.acos(c), lim = GUN_CONE * 0.5;
   if (ang <= lim) { p.gunDir = { ...a }; return; }
   // beyond the cone: as far toward the sight as the cannons swing

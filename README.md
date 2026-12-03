@@ -129,12 +129,26 @@ Hay dos modos, que se eligen en **Opciones → Modo del ratón**:
 
 | Modo | En la jerga | Cómo funciona |
 |---|---|---|
-| **Mira** (por defecto) | Apuntado con ratón (*mouse aim*), o "instructor virtual" en algunos simuladores | El ratón mueve una **mira fija en el espacio**, y la nave gira sola hasta poner el morro sobre ella y se para ahí. Los láseres van hacia la mira: dentro del cono de los cañones disparan justo a ella y fuera, lo más cerca que pueden mientras la nave termina de girar. La mira no se aleja más de unos 34° del morro, para que no se salga de la pantalla. Una línea tenue une el morro con la mira. Si giras con las flechas, mandan ellas y la mira acompaña al morro |
+| **Mira** (por defecto) | Apuntado con ratón (*mouse aim*), o "instructor virtual" en algunos simuladores | El ratón mueve una **mira fija en el espacio**, y la nave gira sola hasta poner el morro sobre ella y se para ahí. Los láseres van hacia la mira: dentro del cono de los cañones disparan justo a ella y fuera, lo más cerca que pueden mientras la nave termina de girar. La mira no se aleja más de unos 34° del morro, para que no se salga de la pantalla. Una línea tenue une el morro con la mira. Si giras con las flechas, mandan ellas y la mira acompaña al morro. **El ratón solo manda mientras lo usas**: cuando lleva un momento quieto (0,6 s) y el morro ha llegado a la mira, esta vuelve a ir sobre el morro (se ve atenuada) y la nave vuela exactamente como con el teclado, con su inercia, el autonivelado y el apuntado automático. Si la mira está cerca de un blanco enfocado, manda el apuntado automático |
 | **Palanca** | **Palanca virtual** (*virtual joystick*), con mando de velocidad angular como las flechas | El ratón empuja una palanca que **se queda donde la dejas**: desplazado a la derecha, la nave sigue girando a la derecha hasta que lo devuelves al centro, y cuanto más lejos, más rápido gira. Tiene una pequeña **zona muerta** (*dead zone*) en el centro para dejarla quieta con facilidad. En pantalla se ven el tope (círculo grande), el centro y la posición de la palanca. Los láseres van hacia el morro, con el apuntado automático |
 
 **Sensibilidad** (Opciones → Sensibilidad ratón, de 10 a 100; por defecto 50): la escala es exponencial y cada 25 puntos la sensibilidad se duplica o se divide entre dos (75 = ×2, 100 = ×4, 25 = ×½, 10 ≈ ×0,3). En modo Mira cambia cuánto se mueve la mira por centímetro de ratón; en modo Palanca, cuánto hay que mover el ratón para llevarla al tope (unos 250 píxeles a sensibilidad 50).
 
 **Ratón arriba** elige si subir el ratón levanta o baja el morro (eje normal o invertido) y vale para los dos modos.
+
+### Energía: motores, láseres y escudos
+
+La potencia que va a los motores o a los láseres sale de los escudos (en los simuladores, **gestión de energía**: *power management*). La regla vale para todos los cazas con escudos, el tuyo y los de la IA: los cuatro de la Alianza y el TIE Advanced.
+
+| Qué haces | Efecto en los escudos |
+|---|---|
+| **Acelerar** (W) | Quedan limitados al **75 %** de su máximo; si están por encima, bajan hasta ahí |
+| **Disparar muy seguido** (láser mantenido) | Límite un **10 %** más bajo: 90 %, o 65 % si además aceleras. Los disparos sueltos no cuentan: lo mide el calor del láser |
+| **Turbo** (Mayúsculas) | Bajan un **12 % por segundo** y, al soltarlo, no se recargan hasta que la nave vuelve a la velocidad de crucero o más despacio |
+
+Al dejar de acelerar o de disparar, el límite desaparece y los escudos se recargan como siempre: un 5 % por segundo, 5 s después del último impacto.
+
+En el panel SISTEMAS, una marca naranja en la columna **E** señala el límite. La columna parpadea en naranja mientras los escudos bajan y se ve en azul oscuro mientras, tras el turbo, no pueden recargarse.
 
 ### Choques
 

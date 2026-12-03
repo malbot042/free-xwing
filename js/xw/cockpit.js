@@ -229,10 +229,12 @@ export function drawCockpitHUD(context, cam, cssW, cssH) {
     const n = ckPt(p.x + Math.cos(p.a) * cp * 2000, p.y + Math.sin(p.a) * cp * 2000, p.z + Math.sin(p.pitch) * 2000);
     if (q) {
       const mx = Math.round(q.x) + 0.5, my = Math.round(q.y) + 0.5, on = p.focus ? '#ff4a3a' : '#ffd23a';
+      if (!p.aimOn) ctx.globalAlpha = 0.35;   // mouse idle: the sight rides on the nose
       if (n && Math.hypot(q.x - n.x, q.y - n.y) > 7) { ctx.strokeStyle = 'rgba(255,210,58,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(mx, my); ctx.stroke(); }
       ctx.strokeStyle = on; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx, my, 5, 0, 6.283); ctx.stroke();
       ctx.fillStyle = on; for (const [dx, dy] of [[-9, 0], [6, 0], [0, -9], [0, 6]]) ctx.fillRect(mx - 0.5 + dx, my - 0.5 + dy, dx ? 3 : 1, dy ? 3 : 1);
       ctx.fillRect(mx - 0.5, my - 0.5, 1, 1);
+      ctx.globalAlpha = 1;
     }
   }
   drawHUD();
@@ -469,8 +471,10 @@ function panelSys(p, x, y, w, h) {
   text('A' + (zt > 0 ? '+' : '') + zt, x + 3, y + h - 15, p.z > ZMAX - 40 || p.z < Math.max(-ZMAX + 40, floorBase() + 60) ? '#ff4a3a' : '#8a9ab0', 1, 'left', null);
   text((vz > 0 ? '^' : vz < 0 ? 'V' : '=') + Math.abs(vz), x + 3, y + h - 7, vz > 2 ? '#7dff3a' : vz < -2 ? '#ffd23a' : '#6a7a90', 1, 'left', null);
   // columnas: escudo, casco, energía
-  const cx0 = x + 36, ch = h - 16, cols = [['E', p.t.shield ? p.shield / p.t.shield : 0, '#5ab0ff'], ['C', p.hull / p.maxHull, lvlCol(p.hull / p.maxHull)], ['N', p.energy / 100, p.boost ? '#ffffff' : '#ffd23a']];
+  const cx0 = x + 36, ch = h - 16, cols = [['E', p.t.shield ? p.shield / p.t.shield : 0, p.shDiv ? ((G.t * 4 | 0) % 2 ? '#ff8a3a' : '#ffd23a') : p.shHold ? '#2a6aa0' : '#5ab0ff'], ['C', p.hull / p.maxHull, lvlCol(p.hull / p.maxHull)], ['N', p.energy / 100, p.boost ? '#ffffff' : '#ffd23a']];
   cols.forEach(([l, v, c], i) => { const xx = cx0 + i * 10; segCol(xx, y + 3, 6, ch, v, c); text(l, xx + 1, y + h - 8, '#4a6a8a', 1, 'left', null); });
+  // shield limit while power goes to the engines or the lasers: an orange mark on the E column
+  if (p.t.shield && p.shCap < p.t.shield - 0.01) { ctx.fillStyle = '#ff8a3a'; ctx.fillRect(cx0 - 1, Math.round(y + 3 + ch * (1 - p.shCap / p.t.shield)), 8, 1); }
   // altímetro: cinta con techo y fondo en rojo
   const tx = x + w - 9, th = h - 6, ty = y + 3;
   ctx.fillStyle = '#0e1824'; ctx.fillRect(tx, ty, 5, th);

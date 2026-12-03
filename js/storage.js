@@ -37,6 +37,8 @@ export class Settings {
     this.engine = 40; // 0..100: engine loudness, on top of the volume
     this.music = 60; // 0..100
     this.fovI = 1; // field of view: index into the camera's list
+    this.mouse = false; // steer with the mouse too
+    this.mouseInvert = false; // mouse up dives
     // Hangar choices
     this.mode = 1; // index into MODES
     this.faction = "lib";

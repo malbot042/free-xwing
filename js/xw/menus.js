@@ -37,9 +37,10 @@ const CONTROLS = () => [
   ['M / F', 'TORPEDO'], ['MAYÚS', 'TURBO'],
   ['R TAB Y', 'BLANCO: MORRO · SIG. · ATACA'], ['1 2 3', 'ESCUADRA: ATACAR · CUBRIR · LIBRE'],
   ['Z · N', 'VISIÓN · SONIDO'], ['P / ESC', 'PAUSA'],
+  ['RATÓN', 'OPCIONAL: PILOTA, CLIC LÁSER/TORPEDO'], ['', ''],
 ];
 function controlsBox(y) {
-  box(30, y, UW - 60, 80);
+  box(30, y, UW - 60, 92);
   CONTROLS().forEach(([k, d], i) => { const x = 36 + (i % 2) * 212, yy = y + 5 + (i >> 1) * 12; text(k, x, yy, '#ffd23a'); text(d, x + 46, yy, '#a8b4c8', 1, 'left', '#000', 160); });
 }
 
@@ -76,9 +77,9 @@ export class Menus {
       const y = 82 + i * 17, sel = i === G.menuSel, m = i < 4 ? MODES[i] : { name: 'OPCIONES', desc: 'SONIDO, MÚSICA, CAMPO DE VISIÓN, CRT Y CONTROLES' };
       box(UW / 2 - 110, y - 3, 220, 15, sel ? SEL : 'rgba(2,6,18,0.7)', sel ? '#ffd23a' : LINE);
       text('[' + (i + 1) + '] ' + m.name, UW / 2 - 102, y + 1, sel ? '#ffd23a' : '#c8d0e0', 1.1);
-      if (sel) text(m.desc, UW / 2, 170, '#e8ecff', 1, 'center', '#000', UW - 20);
+      if (sel) text(m.desc, UW / 2, 166, '#e8ecff', 1, 'center', '#000', UW - 20);
     }
-    controlsBox(182);
+    controlsBox(176);
   }
 
   // --- hangar ---
@@ -200,6 +201,7 @@ export class Menus {
     return [
       ['volume', 'VOLUMEN', s.volume], ['music', 'MÚSICA', s.music], ['engine', 'MOTORES', s.engine],
       ['sound', 'SONIDO', AU.on ? 'SÍ' : 'NO (N)'], ['invertPitch', 'MORRO ARRIBA CON', s.climbKey.toUpperCase()],
+      ['mouse', 'PILOTAR CON RATÓN', yes(s.mouse)], ['mouseInvert', 'RATÓN ARRIBA', s.mouseInvert ? 'BAJA EL MORRO' : 'SUBE EL MORRO'],
       ['fovI', 'CAMPO DE VISIÓN', Math.round(CK.fovs[s.fovI] * 57.3) + ' GRADOS'], ['crt', 'EFECTO CRT', yes(s.crt)],
       ['instruments', 'MAPA DEL PANEL', yes(s.instruments)], ['fullscreen', 'PANTALLA COMPLETA', yes(s.fullscreen)],
       ['back', '', '» VOLVER «'],
@@ -230,8 +232,8 @@ export class Menus {
     shade(G.optFrom === 'pause' ? 0.7 : 0.4);
     text('OPCIONES', UW / 2, 8, '#ffd23a', 3, 'center');
     this.optRows().forEach(([name, lab, v], i) => {
-      const y = 38 + i * 20, sel = i === G.optSel, bx = UW / 2 - 150, bw = 300;
-      box(bx, y - 4, bw, 17, sel ? SEL : 'rgba(2,6,18,0.8)', sel ? '#ffd23a' : LINE);
+      const y = 34 + i * 17, sel = i === G.optSel, bx = UW / 2 - 150, bw = 300;
+      box(bx, y - 4, bw, 15, sel ? SEL : 'rgba(2,6,18,0.8)', sel ? '#ffd23a' : LINE);
       if (name === 'back') { text(v, UW / 2, y + 1, sel ? '#7dff3a' : '#c8d0e0', 1.1, 'center'); return; }
       text(lab, bx + 8, y + 1, '#8a9ab0');
       text('<', UW / 2 - 14, y + 1, sel ? '#ffd23a' : '#4a5a70'); text('>', bx + bw - 10, y + 1, sel ? '#ffd23a' : '#4a5a70');
@@ -240,7 +242,7 @@ export class Menus {
         text(String(v), bx + bw - 22, y + 1, '#ffffff', 1, 'right');
       } else text(v, UW / 2 + 54, y + 1, sel ? '#ffffff' : '#c8d0e0', 1, 'center');
     });
-    text('FLECHAS: ELEGIR Y CAMBIAR · ESC: VOLVER', UW / 2, 246, '#5a6a80', 1, 'center');
+    text('FLECHAS: ELEGIR Y CAMBIAR · ESC: VOLVER', UW / 2, 254, '#5a6a80', 1, 'center');
   }
 
   // --- result ---

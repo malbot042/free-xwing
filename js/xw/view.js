@@ -378,8 +378,11 @@ export class View {
   }
 
   /** Match every model to the simulation. */
-  sync(focal) {
-    const { ents, shots, torps, parts, fx, rocks, gates, pickups, player } = sim;
+  sync(focal, inFlight = true) {
+    // behind the menus only the scene and the passing fighters show, not the last game
+    const none = [];
+    const { ents, shots, torps, parts, fx, rocks, gates, pickups, player } = inFlight ? sim
+      : { ents: none, shots: none, torps: none, parts: sim.parts, fx: sim.fx, rocks: none, gates: none, pickups: none, player: null };
     const seen = new Set();
     for (const e of ents) {
       if (!e.alive) continue;
@@ -414,7 +417,7 @@ export class View {
     for (const [e, v] of this.caps) if (!seen.has(e)) { this.scene.remove(v.group); this.caps.delete(e); }
 
     // shield flash around your fighter
-    const p = viewShip();
+    const p = inFlight ? viewShip() : null;
     if (p && p.alive && p.shFlash > 0) {
       if (!this.shield.parent) this.scene.add(this.shield);
       this.shield.position.copy(T3(p.x, p.y, p.z));

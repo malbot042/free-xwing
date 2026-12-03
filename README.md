@@ -33,7 +33,7 @@ También funciona tal cual en GitHub Pages. El sonido y la música arrancan con 
 | **[2] Duelo 1 vs 1** | Tu caza contra un as enemigo (eliges cuál) al mejor de tres rondas. El as tiene un 15 % más de casco; en difícil apunta como un as. |
 | **[3] Batalla 5 vs 5** | Tu escuadrón contra el del otro bando. Si caes, Enter para pilotar a un compañero vivo. |
 | **[4] Misiones** | Cinco misiones, con textos y objetivos según tu bando. |
-| **[5] Opciones** | Volumen, música, motores, sonido, eje de cabeceo, campo de visión, CRT, mapa del panel y pantalla completa. |
+| **[5] Opciones** | Volumen, música, motores, sonido, eje de cabeceo, pilotar con ratón (y su eje), campo de visión, CRT, mapa del panel y pantalla completa. |
 
 ### Misiones
 
@@ -50,8 +50,8 @@ También funciona tal cual en GitHub Pages. El sonido y la música arrancan con 
 | Tecla | Acción |
 |---|---|
 | ↑ / ↓ | Subir / bajar el morro (por defecto como un joystick; se invierte en Opciones). Se pueden hacer rizos completos |
-| ← / → | Girar |
-| A / D | Voltear la nave sobre su eje, sin límite: boca abajo se queda así hasta que vuelvas a voltear; cerca de la posición derecha se endereza sola |
+| ← / → | Girar: la nave se ladea un poco hacia el giro |
+| A / D | Voltear la nave sobre su eje, sin límite: al soltar se asienta derecha o boca abajo, en la más cercana |
 | Q / E | Tonel de esquiva a izquierda o derecha (gasta energía; durante el giro los láseres no te tocan) |
 | W / S | Acelerar / frenar (sin tocar nada, velocidad de crucero) |
 | Espacio (mantener) | Láser. Con un blanco cerca de la línea del morro, los cañones apuntan solos a su punto de anticipación (la mira se pone roja: ENFOCADO) |
@@ -62,6 +62,9 @@ También funciona tal cual en GitHub Pages. El sonido y la música arrancan con 
 | Z · N | Campo de visión · sonido |
 | P o Esc | Pausa: continuar, reiniciar, opciones, hangar, menú |
 | Enter | Pilotar a un compañero cuando caes |
+| Ratón (opcional) | Con **Pilotar con ratón** en Opciones: la distancia del puntero al centro de la vista mueve el morro, como una palanca; clic izquierdo láser, clic derecho torpedo. Se combina con el teclado |
+
+Las teclas de dirección entran de forma progresiva: un toque corto es una corrección fina y mantenerlas lleva al giro completo; la respuesta es suave cerca del centro para apuntar con precisión.
 
 ## Bandos y cazas
 

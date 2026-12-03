@@ -8,7 +8,7 @@ import { angTo, approach, clamp, dist, fbm, hash, lerp, mulberry, pick, polyIn, 
 // keyboard state, set by the main loop every frame
 let KEYS = {}, pressed = {};
 const K = (k) => !!KEYS[k];
-export const INPUT = { invertPitch: true };
+export const INPUT = { invertPitch: true, mouse: { on: false, x: 0, y: 0, down: false, invert: false } };
 // glow colours (the view maps them to RGB)
 const GL = { b: 'b', o: 'o', g: 'g', r: 'r', y: 'y', w: 'w', p: 'p' };
 const vol = (x, y) => (G.cam ? clamp(1.15 - Math.hypot(x - G.cam.x, y - G.cam.y) / 650, 0, 1) : 1);
@@ -190,8 +190,11 @@ function shipPhysics(s, dt) {
     else {
       // «derecha» depende del cabeceo: tras medio rizo (cabeceo ~180) lo derecho es un alabeo de 180.
       // Cerca de lo derecho se endereza sola; boca abajo sigue así hasta que voltees con A/D
-      const base = Math.cos(s.pitch) >= 0 ? 0 : Math.PI, r0 = s.roll || 0, lv = base + Math.round((r0 - base) / 6.283) * 6.283, d = r0 - lv;
-      s.rr = approach(s.rr || 0, Math.abs(d) < 1.2 ? clamp(-d * 3, -2.6, 2.6) : 0, 10 * dt);
+      const base = Math.cos(s.pitch) >= 0 ? 0 : Math.PI, r0 = s.roll || 0, lv = base + Math.round((r0 - base) / 6.283) * 6.283, d = r0 - lv - (I.bankT || 0);
+      // upside down settles neatly at 180 degrees too: released, the fighter rolls to whichever is
+      // nearer, upright or inverted, so a flip with A/D always ends level
+      const inv = lv + Math.PI * (r0 >= lv ? 1 : -1), di = r0 - inv - (I.bankT || 0);
+      s.rr = approach(s.rr || 0, clamp((Math.abs(d) <= Math.abs(di) ? -d : -di) * 3, -2.6, 2.6), 10 * dt);
     }
     s.roll = (s.roll || 0) + s.rr * dt;
     // la palanca manda velocidades de cabeceo y giro respecto a la nave; con alabeo se reparten
@@ -735,16 +738,33 @@ function startGame() {
 function controlPlayer(dt) {
   const p = player, I = p.in;
   I.pitch = null; I.prate = null; I.yrate = null; I.rollIn = 0; p.gunDir = null;
-  const stick = (K('arrowup') ? 1 : 0) - (K('arrowdown') ? 1 : 0);
-  I.prate = stick * (INPUT.invertPitch ? -0.85 : 0.85);
-  I.yrate = ((K('arrowright') ? 1 : 0) - (K('arrowleft') ? 1 : 0)) * 0.8;
-  I.rollIn = (K('d') ? 1 : 0) - (K('a') ? 1 : 0);
+  // keys ramp in gently (a tap is a small correction, holding builds up to full rate) and let go
+  // faster; the response curve is soft near the centre for fine aiming
+  const kb = p.kb || (p.kb = { p: 0, y: 0, r: 0 });
+  const ramp = (v, t, up) => approach(v, t, (t === 0 || (v && Math.sign(t) !== Math.sign(v)) ? 4.5 : up) * dt);
+  kb.p = ramp(kb.p, (K('arrowup') ? 1 : 0) - (K('arrowdown') ? 1 : 0), 1.8);
+  kb.y = ramp(kb.y, (K('arrowright') ? 1 : 0) - (K('arrowleft') ? 1 : 0), 1.8);
+  kb.r = ramp(kb.r, (K('d') ? 1 : 0) - (K('a') ? 1 : 0), 3);
+  const soft = (v) => v * Math.abs(v) * 0.55 + v * 0.45;
+  let pr = soft(kb.p) * (INPUT.invertPitch ? -0.72 : 0.72), yr = soft(kb.y) * 0.55;
+  // optional mouse: the pointer's offset from the centre of the view steers, like a stick
+  const M = INPUT.mouse;
+  if (M.on) {
+    const dz = (v) => (Math.abs(v) < 0.05 ? 0 : (v - Math.sign(v) * 0.05) / 0.95), mc = (v) => v * Math.abs(v) * 0.4 + v * 0.6;
+    yr += mc(clamp(dz(M.x), -1, 1)) * 0.8;
+    pr += -mc(clamp(dz(M.y), -1, 1)) * 0.8 * (M.invert ? -1 : 1);
+  }
+  I.prate = clamp(pr, -1, 1);
+  I.yrate = clamp(yr, -1, 1);
+  // turning tips the wings slightly into the turn, as a plane would
+  I.bankT = clamp(I.yrate, -1, 1) * 0.38;
+  I.rollIn = kb.r;
   I.th = (K('w') ? 1 : 0) - (K('s') ? 1 : 0);
   if (pressed.q) I.roll = -1; else if (pressed.e) I.roll = 1;
   I.boost = K('shift');
   keyboardAim(p, dt);
-  if (K(' ')) fireLasers(p);
-  if (pressed.m || pressed.f) {
+  if (K(' ') || (M.on && M.down)) fireLasers(p);
+  if (pressed.m || pressed.f || (M.on && pressed.rmb)) {
     if (!p.target) { const c = enemyNearNose(); if (c) setTarget(c); }
     if (!fireTorp(p)) { if (p.torps <= 0) { SFX.deny(); toast('SIN ' + (TORP[p.t.torp] ? TORP[p.t.torp].short : 'TORPEDOS')); } }
   }

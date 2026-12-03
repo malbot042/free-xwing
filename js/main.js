@@ -48,6 +48,7 @@ class Game {
     this.previewId = null;
     MUSIC.G = G;
     setChase(updateChase);
+    this.mousePx = { x: 0, y: 0 };
     for (const name of ['volume', 'invertPitch', 'instruments', 'crt']) this.applySettings(name);
     this.resize();
     this.backdrop();
@@ -60,6 +61,8 @@ class Game {
     LEVELS.engine = s.engine;
     applyVolume();
     INPUT.invertPitch = s.invertPitch;
+    INPUT.mouse.on = s.mouse;
+    INPUT.mouse.invert = s.mouseInvert;
     HUDOPTS.mini = s.instruments;
     if (name === 'fullscreen') {
       const full = Boolean(document.fullscreenElement);
@@ -134,6 +137,10 @@ class Game {
   }
 
   draw() {
+    // steering with the mouse: hide the pointer over the view and show it in the HUD
+    const steer = INPUT.mouse.on && G.state === 'play';
+    document.body.style.cursor = steer ? 'none' : 'default';
+    HUDOPTS.mouse = steer ? this.mousePx : null;
     const inFlight = !(MENU_STATES.includes(G.state) || (G.state === 'options' && G.optFrom !== 'pause'));
     const sc = inFlight ? scene() : SCENES[G.sceneI] || SCENES[0];
     this.view.setScene(sc, inFlight ? G.skyA || 0 : 0);
@@ -141,7 +148,7 @@ class Game {
     applyCamera(this.camera, C.WIDTH, SETTINGS.fovI, inFlight ? G.shake * 0.3 : 0);
     this.camera.syncThree(this.cam3, C.WIDTH, C.HEIGHT);
     this.view.sky.follow(this.cam3);
-    this.view.sync(this.camera.focal * this.dpr);
+    this.view.sync(this.camera.focal * this.dpr, inFlight);
 
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -200,7 +207,24 @@ function run() {
     if (!e.repeat) game.onKey(k);
   });
   window.addEventListener('keyup', (e) => { game.keys[e.key.toLowerCase()] = false; });
-  window.addEventListener('blur', () => { for (const k in game.keys) game.keys[k] = false; });
+  // optional mouse: its offset from the centre of the view (above the panel) steers; left button
+  // fires the lasers, right button a torpedo
+  const M = INPUT.mouse;
+  window.addEventListener('mousemove', (e) => {
+    game.mousePx.x = e.clientX; game.mousePx.y = e.clientY;
+    const cy = C.HEIGHT * (1 - 70 / 360) / 2;
+    M.x = (e.clientX - C.WIDTH / 2) / (C.WIDTH * 0.22);
+    M.y = (e.clientY - cy) / (C.HEIGHT * 0.28);
+  });
+  window.addEventListener('mousedown', (e) => {
+    auInit();
+    if (!M.on) return;
+    if (e.button === 0) M.down = true;
+    else if (e.button === 2) game.pressed.rmb = true;
+  });
+  window.addEventListener('mouseup', (e) => { if (e.button === 0) M.down = false; });
+  window.addEventListener('contextmenu', (e) => { if (M.on) e.preventDefault(); });
+  window.addEventListener('blur', () => { for (const k in game.keys) game.keys[k] = false; M.down = false; });
   window.addEventListener('resize', () => game.resize());
   document.addEventListener('fullscreenchange', () => { SETTINGS.fullscreen = Boolean(document.fullscreenElement); });
   let last = performance.now();

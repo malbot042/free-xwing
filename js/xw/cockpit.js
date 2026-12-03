@@ -7,7 +7,7 @@ import { G, ZMAX, alive, aimPoint, floorBase, genAlive, isFoe, leadPoint, scene,
 import { clamp, dist, mulberry, wrap } from './util.js';
 
 export const VH = 360;
-export const HUDOPTS = { mini: true };
+export const HUDOPTS = { mini: true, mouse: null }; // mouse: {x, y} in CSS pixels when steering with it
 let ctx = null, W = 640, H = 360, CAMG = null, SCALE = 1;
 
 // --- primitives (xwing's) ---
@@ -185,6 +185,13 @@ export function drawCockpitHUD(context, cam, cssW, cssH) {
   SCALE = cssH / VH; W = cssW / SCALE; H = VH;
   ctx.save(); ctx.scale(SCALE, SCALE);
   ckHUD();
+  // the mouse pointer, when it steers: a small ring and a line from the centre of the view
+  const m = HUDOPTS.mouse;
+  if (m && sim.player && sim.player.alive && G.state === 'play') {
+    const mx = m.x / SCALE, my = m.y / SCALE, cx = W / 2, cy = (H - PANEL_H) / 2;
+    ctx.strokeStyle = 'rgba(255,210,58,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(mx, my); ctx.stroke();
+    ctx.strokeStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(mx, my, 4, 0, 6.283); ctx.stroke();
+  }
   drawHUD();
   ctx.restore();
 }

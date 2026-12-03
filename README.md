@@ -29,11 +29,11 @@ También funciona tal cual en GitHub Pages. El sonido y la música arrancan con 
 
 | Modo | Descripción |
 |---|---|
-| **[1] Entrenamiento** | Dianas fijas y móviles (T nuevas, O armarlas), circuito de 10 anillos con récord (G lo reinicia), torpedos que se recargan y sin muerte. |
+| **[1] Entrenamiento** | De 1 a 3 cazas del bando enemigo pilotados por la IA (eliges cuántos en el hangar). Salen por delante y en tu rumbo, y con O disparan o no (empiezan sin disparar); T trae otros nuevos y, si los derribas a todos, llegan más. También hay un circuito de 10 anillos con récord (G lo reinicia). Torpedos que se recargan y sin muerte. |
 | **[2] Duelo 1 vs 1** | Tu caza contra un as enemigo (eliges cuál) al mejor de tres rondas. El as tiene un 15 % más de casco; en difícil apunta como un as. |
 | **[3] Batalla 5 vs 5** | Tu escuadrón contra el del otro bando. Si caes, Enter para pilotar a un compañero vivo. |
 | **[4] Misiones** | Cinco misiones, con textos y objetivos según tu bando. |
-| **[5] Opciones** | Volumen, música, motores, sonido, eje de cabeceo, pilotar con ratón (mira o palanca, sensibilidad y eje), campo de visión, CRT, mapa del panel y pantalla completa. |
+| **[5] Opciones** | Volumen, música, motores, sonido, eje de cabeceo, sensibilidad del teclado, pilotar con ratón (mira o palanca, sensibilidad y eje), campo de visión, CRT, mapa del panel y pantalla completa. |
 
 ### Misiones
 
@@ -98,6 +98,8 @@ Las flechas no fijan un ángulo: piden una **velocidad de giro**. En inglés es 
 
 Además, sin mando y cerca del nivel, la nave se nivela sola despacio (**autonivelado**).
 
+**Sensibilidad del teclado** (Opciones → Sensibilidad teclado, de 10 a 100; por defecto 50): multiplica a la vez el giro máximo de las flechas y lo rápido que entra (×0,62 a 10, ×1 a 50, ×1,82 a 100). A 100 se gira tan rápido como con el ratón en xwing. Afecta a ↑ ↓ ← →; el alabeo con A / D no cambia. La tabla de la IA de más abajo está calculada a 50: si la subes, le ganarás el giro con más facilidad.
+
 ### Alabeo en el viraje y balanceo de alas
 
 Al girar con ← / → (o con el ratón), la nave **se ladea hacia el giro**, como un avión en un **viraje coordinado** (*banked turn*). La inclinación depende de lo fuerte que gires y puede pasar de los 60°.
@@ -150,6 +152,22 @@ Al dejar de acelerar o de disparar, el límite desaparece y los escudos se recar
 
 En el panel SISTEMAS, una marca naranja en la columna **E** señala el límite. La columna parpadea en naranja mientras los escudos bajan y se ve en azul oscuro mientras, tras el turbo, no pueden recargarse.
 
+### La IA y la dificultad
+
+Los cazas de la IA tienen un **giro máximo** menor que el tuyo con el teclado, para que puedas cerrarles el giro y colocarte a su cola (*ganar la cola*, *get on their six*). Además entran y salen de los virajes despacio, con arcos amplios. La dificultad cambia cuánto giran, la puntería, la reacción, la cadencia de fuego, el daño y el número de enemigos:
+
+| | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Giro de un TIE/LN frente a tu X-Wing (teclado) | ~60 % | ~80 % | ~100 % |
+| Error de puntería | 0,16 rad | 0,08 rad | 0,035 rad |
+| Reacción (cambiar de blanco, esquivar) | 55 % | 80 % | 100 % |
+| Cadencia de fuego | 60 % | 85 % | 100 % |
+| Daño que recibes | ×0,55 | ×1 | ×1,35 |
+| Daño que haces | ×0,85 | ×1 | ×1,15 |
+| Número de enemigos | ×0,75 | ×1 | ×1,3 |
+
+Los ases (el rival del duelo) giran como en difícil. Con el ratón en modo Mira giras más rápido que con el teclado, así que la IA te resultará más fácil de seguir.
+
 ### Choques
 
 Un choque destruye la nave: explota al chocar contra otro caza (explotan los dos), un asteroide (que se rompe), una nave capital o un transporte, el suelo sólido (Estrella de la Muerte, superficie de Hoth) o las paredes de la zanja. Un roce suave, de menos de 10 m/s, solo la hace rebotar, así que se puede volar a ras del suelo o por la zanja. En **entrenamiento**, que es sin muerte, chocar daña y rebota.
@@ -181,7 +199,7 @@ Los cazas de la Alianza tienen escudos; los del Imperio no, pero giran mejor y a
 | | |
 |---|---|
 | ![Asalto a un destructor estelar](docs/screenshots/asalto.jpg) | ![Dentro de la zanja de la Estrella de la Muerte](docs/screenshots/trinchera.jpg) |
-| ![Entrenamiento: anillos y dianas](docs/screenshots/entrenamiento.jpg) | ![Atmósfera de Bespin](docs/screenshots/nubes.jpg) |
+| ![Entrenamiento: anillos](docs/screenshots/entrenamiento.jpg) | ![Atmósfera de Bespin](docs/screenshots/nubes.jpg) |
 
 ## Panel de mando
 

@@ -8,7 +8,7 @@ import { angTo, approach, clamp, dist, fbm, hash, lerp, mulberry, pick, polyIn, 
 // keyboard state, set by the main loop every frame
 let KEYS = {}, pressed = {};
 const K = (k) => !!KEYS[k];
-export const INPUT = { invertPitch: true, mouse: { on: false, stick: false, x: 0, y: 0, dx: 0, dy: 0, sx: 0, sy: 0, sens: 1, down: false, invert: false } };
+export const INPUT = { invertPitch: true, keySens: 1, mouse: { on: false, stick: false, x: 0, y: 0, dx: 0, dy: 0, sx: 0, sy: 0, sens: 1, down: false, invert: false } };
 // glow colours (the view maps them to RGB)
 const GL = { b: 'b', o: 'o', g: 'g', r: 'r', y: 'y', w: 'w', p: 'p' };
 const vol = (x, y) => (G.cam ? clamp(1.15 - Math.hypot(x - G.cam.x, y - G.cam.y) / 650, 0, 1) : 1);
@@ -27,11 +27,11 @@ export function setChase(f) { updateChase = f; }
 const SAVE = store.get('prefs', {});
 const G = {
   state: 'menu', t: 0, frame: 0, shake: 0, hurt: 0, inten: 0,
-  modeI: SAVE.modeI | 0, fac: SAVE.fac === 'dom' ? 'dom' : 'lib', shipI: SAVE.shipI | 0, rivalI: SAVE.rivalI | 0, missionI: SAVE.missionI | 0, diffI: SAVE.diffI == null ? 1 : SAVE.diffI, sceneI: SAVE.sceneI | 0,
+  modeI: SAVE.modeI | 0, fac: SAVE.fac === 'dom' ? 'dom' : 'lib', shipI: SAVE.shipI | 0, rivalI: SAVE.rivalI | 0, missionI: SAVE.missionI | 0, diffI: SAVE.diffI == null ? 1 : SAVE.diffI, sceneI: SAVE.sceneI | 0, trainN: clamp(SAVE.trainN | 0 || 1, 1, 3),
   menuSel: SAVE.modeI | 0, hgRow: 0, pauseSel: 0,
   cam: { x: 0, y: 0 }, msgs: [], seed: 1,
 };
-function savePrefs() { store.set('prefs', { modeI: G.modeI, fac: G.fac, shipI: G.shipI, rivalI: G.rivalI, missionI: G.missionI, diffI: G.diffI, sceneI: G.sceneI }); }
+function savePrefs() { store.set('prefs', { modeI: G.modeI, fac: G.fac, shipI: G.shipI, rivalI: G.rivalI, missionI: G.missionI, diffI: G.diffI, sceneI: G.sceneI, trainN: G.trainN }); }
 const DONE = store.get('done', {});   // misiones completadas por bando: { 'reb:patrol': mejor tiempo }
 
 let ents = [], shots = [], torps = [], parts = [], fx = [], pickups = [], gates = [];
@@ -382,7 +382,11 @@ function turretGunner(s, dt) {
 
 // giro máximo de la IA: fácil, normal, difícil/as (por la media entre el giro de la nave y 4.3, para
 // que las diferencias entre naves no decidan solas los combates entre IA). El jugador llega a 0.6·t.turn
-const AI_TURN = [0.3, 0.38, 0.46];
+// AI turn rate by difficulty (easy, normal, hard; aces use hard). Set against the player's turn with
+// the keys (yaw up to 0.55 of the stick), so the AI turns more gently than you and you can get on its
+// tail: a TIE/LN turns ~60 / 80 / 100 % as fast as a player's X-Wing, the same proportions as against
+// the mouse in xwing (the old values, 0.3 / 0.38 / 0.46, out-turned a keyboard pilot)
+const AI_TURN = [0.155, 0.21, 0.26];
 
 // ---------- daño ----------
 function damage(e, dmg, x, y, src, sub) {
@@ -718,12 +722,12 @@ function aiShip(s, dt) {
   // disparo
   const off = Math.abs(wrap(Math.atan2(lp.y - s.y, lp.x - s.x) - s.a)), tol = 0.06 + Math.atan2(isCap ? 60 : tg.t.r, Math.max(d, 1));
   if (ai.st !== 'break' && d < range && off < tol + sk.aim * 0.5 && Math.abs(zOf(tg) - s.z) < d * 0.5 + 20 && Math.random() < sk.fire && s.energy > 25) I.fire = true;
-  if (I.fire) fireLasers(s);
+  if (I.fire && !ai.calm) fireLasers(s);   // calm: training enemies that do not shoot
   // torpedos: los bombarderos contra naves grandes; los cazas, de vez en cuando
   updateLock(s, dt);
   if (s.locked && s.torps > 0 && ai.torpT <= 0) {
     const want = isCap ? d < 1100 : (ai.role === 'bomber' ? false : d < 900 && Math.random() < 0.5);
-    if (want && fireTorp(s)) ai.torpT = isCap ? rand(3, 5) : rand(22, 36) / sk.react;
+    if (want && !ai.calm && fireTorp(s)) ai.torpT = isCap ? rand(3, 5) : rand(22, 36) / sk.react;
     else ai.torpT = 0.5;
   }
 }
@@ -785,11 +789,13 @@ function controlPlayer(dt) {
   // faster; the response curve is soft near the centre for fine aiming
   const kb = p.kb || (p.kb = { p: 0, y: 0, r: 0 });
   const ramp = (v, t, up) => approach(v, t, (t === 0 || (v && Math.sign(t) !== Math.sign(v)) ? 4.5 : up) * dt);
-  kb.p = ramp(kb.p, (K('arrowup') ? 1 : 0) - (K('arrowdown') ? 1 : 0), 1.8);
-  kb.y = ramp(kb.y, (K('arrowright') ? 1 : 0) - (K('arrowleft') ? 1 : 0), 1.8);
+  // sensitivity (Options): how fast the turn builds up and how hard it can get
+  const ks = INPUT.keySens || 1;
+  kb.p = ramp(kb.p, (K('arrowup') ? 1 : 0) - (K('arrowdown') ? 1 : 0), 1.8 * ks);
+  kb.y = ramp(kb.y, (K('arrowright') ? 1 : 0) - (K('arrowleft') ? 1 : 0), 1.8 * ks);
   kb.r = ramp(kb.r, (K('d') ? 1 : 0) - (K('a') ? 1 : 0), 3);
   const soft = (v) => v * Math.abs(v) * 0.55 + v * 0.45;
-  let pr = soft(kb.p) * (INPUT.invertPitch ? -0.72 : 0.72), yr = soft(kb.y) * 0.55;
+  let pr = clamp(soft(kb.p) * 0.72 * ks, -1, 1) * (INPUT.invertPitch ? -1 : 1), yr = clamp(soft(kb.y) * 0.55 * ks, -1, 1);
   // optional mouse aim: the mouse moves a sight held fixed in space (where the lasers go) and the
   // fighter turns by itself to bring its nose onto it
   const M = INPUT.mouse;
@@ -1002,21 +1008,26 @@ function takeOverWingman() {
 
 // ---------- modos ----------
 const MODES_IMPL = {
-  // ENTRENAMIENTO: dianas fijas y móviles, circuito de anillos, sin muerte
+  // ENTRENAMIENTO: de 1 a 3 cazas enemigos pilotados por la IA (los eliges en el hangar), circuito
+  // de anillos y sin muerte. Los enemigos salen por delante y en tu mismo rumbo, para practicar la
+  // persecución; con O disparan o no (empiezan sin disparar)
   train: {
     setup() {
       G.rockMul = 0.6; G.clear = [{ x: 0, y: 0, r: 700 }];
       makePlayer(0, 0, -Math.PI / 2); player.god = true;
-      this.armed = false; this.course(); this.targets();
-      banner('ENTRENAMIENTO', 'VUELA, DISPARA Y PRUEBA LOS TORPEDOS', '#7fe6ff');
+      this.armed = false; this.respT = 0; this.course(); this.foes();
+      banner('ENTRENAMIENTO', (G.trainN | 0) + (G.trainN > 1 ? ' CAZAS ENEMIGOS' : ' CAZA ENEMIGO') + ' · SIN MUERTE', '#7fe6ff');
       radio('INSTRUCTOR', 'FLECHAS: MORRO Y GIRO. A/D VOLTEAN. W/S MOTOR.');
-      setTimeout(() => G.state === 'play' && G.mode === 'train' && radio('INSTRUCTOR', 'R FIJA BLANCO. MANTENLO DELANTE PARA BLOCAR TORPEDOS.'), 4500);
-      setTimeout(() => G.state === 'play' && G.mode === 'train' && radio('INSTRUCTOR', 'CRUZA LOS ANILLOS EN ORDEN. T NUEVAS DIANAS, O DIANAS ARMADAS.'), 9500);
+      setTimeout(() => G.state === 'play' && G.mode === 'train' && radio('INSTRUCTOR', 'PONTE A SU COLA. R FIJA EL BLANCO; MANTENLO DELANTE PARA BLOCAR TORPEDOS.'), 4500);
+      setTimeout(() => G.state === 'play' && G.mode === 'train' && radio('INSTRUCTOR', 'O: QUE DISPAREN O NO. T: NUEVOS ENEMIGOS. G: CIRCUITO DE ANILLOS.'), 9500);
     },
-    targets() {
-      for (const e of ents) if (e.kind === 'ship' && e.t.id === 'drone') e.alive = false;
-      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, d = spawnShip('drone', 1, player.x + Math.cos(a) * 420, player.y + Math.sin(a) * 420, a, { role: 'drone' }); d.ai.armed = this.armed; d.vx = d.vy = 0; }
-      for (let i = 0; i < 3; i++) { const a = rand(0, 6.283), d = spawnShip('drone', 1, player.x + Math.cos(a) * 900, player.y + Math.sin(a) * 900, a + 1.5, { role: 'drone' }); d.ai.circle = true; d.ai.armed = this.armed; }
+    // enemy fighters of the other side, ahead of you and flying your way
+    foes() {
+      for (const e of ents) if (e.kind === 'ship' && e.side === 1) e.alive = false;
+      const n = clamp(G.trainN | 0, 1, 3), a = player.a, d = 1100;
+      const list = enemyGroup(n, player.x + Math.cos(a) * d, player.y + Math.sin(a) * d, a, FIGHTERS[EF()], { forced: player });
+      for (const e of list) e.ai.calm = !this.armed;
+      if (this.respT >= 0) toast(n > 1 ? n + ' CAZAS ENEMIGOS' : 'CAZA ENEMIGO');
     },
     course() {
       gates = []; let x = 0, y = -600, a = -Math.PI / 2;
@@ -1027,8 +1038,8 @@ const MODES_IMPL = {
       const p = player;
       if (p.hull < p.maxHull) p.hull = Math.min(p.maxHull, p.hull + 10 * dt);
       p.torps = Math.max(p.torps, p.t.nt > 0 && G.frame % 300 === 0 ? p.t.nt : p.torps);
-      if (pressed.t) { this.targets(); toast('NUEVAS DIANAS'); }
-      if (pressed.o) { this.armed = !this.armed; for (const e of ents) if (e.alive && e.ai && e.ai.role === 'drone') e.ai.armed = this.armed; toast(this.armed ? 'DIANAS ARMADAS' : 'DIANAS DESARMADAS'); }
+      if (pressed.t) this.foes();
+      if (pressed.o) { this.armed = !this.armed; for (const e of ents) if (e.alive && e.ai && e.side === 1) e.ai.calm = !this.armed; toast(this.armed ? 'LOS ENEMIGOS DISPARAN' : 'LOS ENEMIGOS NO DISPARAN'); }
       if (pressed.g) { this.course(); toast('CIRCUITO REINICIADO'); }
       const g = gates[this.gi];
       if (this.gi > 0) this.gT += dt;
@@ -1036,8 +1047,9 @@ const MODES_IMPL = {
         this.gi++; SFX.gate();
         if (this.gi >= gates.length) { const t = this.gT; banner('CIRCUITO COMPLETADO', t.toFixed(1) + ' S' + (!this.best || t < this.best ? ' · NUEVO RECORD' : ''), '#7dff3a'); if (!this.best || t < this.best) { this.best = t; store.set('gates', t); } this.course(); }
       }
-      if (alive(1).length === 0 && !ents.some(e => e.alive && e.t && e.t.id === 'drone')) this.targets();
-      G.objs = [g ? 'ANILLO ' + (this.gi + 1) + '/' + gates.length + (this.gi ? '  ' + this.gT.toFixed(1) + ' S' : '') : '', this.best ? 'RECORD ' + this.best.toFixed(1) + ' S' : '', 'DIANAS: T NUEVAS · O ' + (this.armed ? 'ARMADAS' : 'DESARMADAS') + ' · G CIRCUITO'];
+      // all down: a new group after a short pause
+      if (alive(1).length === 0) { this.respT += dt; if (this.respT > 2.5) { this.respT = 0; this.foes(); } } else this.respT = 0;
+      G.objs = [g ? 'ANILLO ' + (this.gi + 1) + '/' + gates.length + (this.gi ? '  ' + this.gT.toFixed(1) + ' S' : '') : '', 'DERRIBOS ' + p.kills + (this.best ? ' · RECORD ' + this.best.toFixed(1) + ' S' : ''), 'O ' + (this.armed ? 'DISPARAN' : 'NO DISPARAN') + ' · T NUEVOS · G CIRCUITO'];
       G.waypts = g ? [{ x: g.x, y: g.y, z: g.z, col: '#ffd23a', label: 'ANILLO' }] : [];
     },
   },

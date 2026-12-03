@@ -114,6 +114,7 @@ export class Menus {
   // --- hangar ---
   rows() {
     const r = ['fac', 'ship'];
+    if (G.modeI === 0) r.push('foes');
     if (G.modeI === 1) r.push('rival');
     if (G.modeI === 3) r.push('mission');
     r.push('scene', 'diff', 'go');
@@ -123,6 +124,7 @@ export class Menus {
     if (row === 'fac') G.fac = G.fac === 'lib' ? 'dom' : 'lib';
     else if (row === 'ship') G.shipI = (G.shipI + d + 4) % 4;
     else if (row === 'rival') G.rivalI = (G.rivalI + d + 4) % 4;
+    else if (row === 'foes') G.trainN = clamp((G.trainN || 1) + d, 1, 3);
     else if (row === 'mission') G.missionI = (G.missionI + d + MISSIONS.length) % MISSIONS.length;
     else if (row === 'diff') G.diffI = clamp(G.diffI + d, 0, 2);
     else if (row === 'scene') G.sceneI = (G.sceneI + d + SCENES.length) % SCENES.length;
@@ -152,6 +154,7 @@ export class Menus {
       fac: ['BANDO', F.long],
       ship: ['NAVE', ship.name + ' · ' + ship.role],
       rival: ['RIVAL', SHIPS[rivalShipId()].name],
+      foes: ['ENEMIGOS', (G.trainN || 1) + ((G.trainN || 1) > 1 ? ' CAZAS ' : ' CAZA ') + FAC[G.fac === 'lib' ? 'dom' : 'lib'].of],
       mission: ['MISIÓN', (G.missionI + 1) + '. ' + MISSIONS[G.missionI].name + (DONE[G.fac + ':' + MISSIONS[G.missionI].id] ? ' *' : '')],
       scene: ['ESCENARIO', SCENES[G.sceneI].name],
       diff: ['DIFICULTAD', DIFFS[G.diffI].name],
@@ -231,7 +234,7 @@ export class Menus {
     const s = SETTINGS, yes = (v) => (v ? 'SÍ' : 'NO');
     return [
       ['volume', 'VOLUMEN', s.volume], ['music', 'MÚSICA', s.music], ['engine', 'MOTORES', s.engine],
-      ['sound', 'SONIDO', AU.on ? 'SÍ' : 'NO (N)'], ['invertPitch', 'MORRO ARRIBA CON', s.climbKey.toUpperCase()],
+      ['sound', 'SONIDO', AU.on ? 'SÍ' : 'NO (N)'], ['invertPitch', 'MORRO ARRIBA CON', s.climbKey.toUpperCase()], ['keySens', 'SENSIBILIDAD TECLADO', s.keySens],
       ['mouse', 'PILOTAR CON RATÓN', yes(s.mouse)], ['mouseStick', 'MODO DEL RATÓN', s.mouseStick ? 'PALANCA' : 'MIRA'], ['mouseSens', 'SENSIBILIDAD RATÓN', s.mouseSens],
       ['mouseInvert', 'RATÓN ARRIBA', s.mouseInvert ? 'BAJA EL MORRO' : 'SUBE EL MORRO'],
       ['fovI', 'CAMPO DE VISIÓN', Math.round(CK.fovs[s.fovI] * 57.3) + ' GRADOS'], ['crt', 'EFECTO CRT', yes(s.crt)],
@@ -242,7 +245,7 @@ export class Menus {
   optChange(name, d) {
     const s = SETTINGS;
     if (name === 'volume' || name === 'music' || name === 'engine') s[name] = clamp(s[name] + 10 * d, 0, 100);
-    else if (name === 'mouseSens') s.mouseSens = clamp(s.mouseSens + 10 * d, 10, 100);
+    else if (name === 'mouseSens' || name === 'keySens') s[name] = clamp(s[name] + 10 * d, 10, 100);
     else if (name === 'sound') toggleMute();
     else if (name === 'fovI') s.fovI = clamp(s.fovI + d, 0, CK.fovs.length - 1);
     else if (name === 'back') return;
@@ -265,13 +268,13 @@ export class Menus {
     shade(G.optFrom === 'pause' ? 0.7 : 0.4);
     text('OPCIONES', UW / 2, 8, '#ffd23a', 3, 'center');
     this.optRows().forEach(([name, lab, v], i) => {
-      const y = 33 + i * 16, sel = i === G.optSel, bx = UW / 2 - 150, bw = 300;
-      box(bx, y - 4, bw, 15, sel ? SEL : 'rgba(2,6,18,0.8)', sel ? '#ffd23a' : LINE);
+      const y = 31 + i * 15, sel = i === G.optSel, bx = UW / 2 - 150, bw = 300;
+      box(bx, y - 4, bw, 14, sel ? SEL : 'rgba(2,6,18,0.8)', sel ? '#ffd23a' : LINE);
       if (name === 'back') { text(v, UW / 2, y + 1, sel ? '#7dff3a' : '#c8d0e0', 1.1, 'center'); return; }
       text(lab, bx + 8, y + 1, '#8a9ab0');
       text('<', UW / 2 - 14, y + 1, sel ? '#ffd23a' : '#4a5a70'); text('>', bx + bw - 10, y + 1, sel ? '#ffd23a' : '#4a5a70');
       if (typeof v === 'number') {
-        for (let k = 0; k < 10; k++) { ctx.fillStyle = k < v / 10 ? (name === 'music' ? '#7fd0ff' : name === 'engine' ? '#7dff3a' : name === 'mouseSens' ? '#ffd23a' : '#ffb040') : '#1a2436'; ctx.fillRect(UW / 2 - 4 + k * 10, y + 1, 8, 5); }
+        for (let k = 0; k < 10; k++) { ctx.fillStyle = k < v / 10 ? (name === 'music' ? '#7fd0ff' : name === 'engine' ? '#7dff3a' : name === 'mouseSens' || name === 'keySens' ? '#ffd23a' : '#ffb040') : '#1a2436'; ctx.fillRect(UW / 2 - 4 + k * 10, y + 1, 8, 5); }
         text(String(v), bx + bw - 22, y + 1, '#ffffff', 1, 'right');
       } else text(v, UW / 2 + 54, y + 1, sel ? '#ffffff' : '#c8d0e0', 1, 'center');
     });

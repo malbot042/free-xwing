@@ -65,6 +65,7 @@ class Game {
     INPUT.mouse.invert = s.mouseInvert;
     INPUT.mouse.stick = s.mouseStick;
     INPUT.mouse.sens = 2 ** ((s.mouseSens - 50) / 25);
+    INPUT.keySens = 2 ** ((s.keySens - 50) / 58);   // 0.62x at 10, 1.82x at 100
     HUDOPTS.mini = s.instruments;
     if (name === 'fullscreen') {
       const full = Boolean(document.fullscreenElement);

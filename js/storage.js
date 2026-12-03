@@ -39,6 +39,7 @@ export class Settings {
     this.fovI = 1; // field of view: index into the camera's list
     this.mouse = true; // steer with the mouse too
     this.mouseInvert = false; // mouse up dives
+    this.keySens = 50; // 10..100: arrow keys sensitivity (50 = normal, 100 turns like the mouse in xwing)
     this.mouseSens = 50; // 10..100: mouse sensitivity (50 = normal; every 25 doubles or halves it)
     this.mouseStick = false; // false: the mouse moves a sight the fighter follows; true: it is a stick that stays where you push it
     // Hangar choices
@@ -63,6 +64,7 @@ export class Settings {
     if (!(s.difficulty in DIFFICULTIES)) s.difficulty = "normal";
     s.engine = clamp(s.engine, 0, 100);
     s.music = clamp(s.music, 0, 100);
+    s.keySens = clamp(Math.round(s.keySens / 10) * 10, 10, 100);
     s.mouseSens = clamp(Math.round(s.mouseSens / 10) * 10, 10, 100);
     s.fovI = clamp(Math.trunc(s.fovI), 0, 3);
     if (s.faction !== "lib" && s.faction !== "dom") s.faction = "lib";

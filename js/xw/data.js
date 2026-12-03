@@ -103,7 +103,7 @@ export const CAPS = {
 export const CAP_H = { cruiser: 70, frigate: 40, corvette: 30, trans: 22, station: 60 };
 
 export const MODES = [
-  { id: 'train', name: 'ENTRENAMIENTO', desc: 'DIANAS, CIRCUITO DE ANILLOS Y VUELO LIBRE. SIN MUERTE' },
+  { id: 'train', name: 'ENTRENAMIENTO', desc: '1 A 3 CAZAS ENEMIGOS, CIRCUITO DE ANILLOS Y VUELO LIBRE. SIN MUERTE' },
   { id: 'duel', name: 'DUELO 1 VS 1', desc: 'TU CAZA CONTRA UN AS ENEMIGO. GANA QUIEN SE LLEVE DOS RONDAS' },
   { id: 'squad', name: 'BATALLA 5 VS 5', desc: 'TU ESCUADRÓN CONTRA OTRO. SI CAES, PILOTAS A UN COMPAÑERO' },
   { id: 'mission', name: 'MISIONES', desc: 'PATRULLA, ESCOLTA, ASALTO, DEFENSA Y RECUPERACIÓN' },

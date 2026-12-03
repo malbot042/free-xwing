@@ -63,7 +63,7 @@ const CONTROLS = () => [
   ['M / F', 'TORPEDO'], ['MAYÚS', 'TURBO'],
   ['R TAB Y', 'BLANCO: MORRO · SIG. · ATACA'], ['1 2 3', 'ESCUADRA: ATACAR · CUBRIR · LIBRE'],
   ['Z · N', 'VISIÓN · SONIDO'], ['P / ESC', 'PAUSA'],
-  ['RATÓN', 'OPCIONAL: PILOTA, CLIC LÁSER/TORPEDO'], ['', ''],
+  ['RATÓN', 'APUNTA Y LA NAVE LE SIGUE · CLIC LÁSER/TORPEDO'], ['', ''],
 ];
 function controlsBox(y) {
   box(30, y, UW - 60, 92);
@@ -232,7 +232,8 @@ export class Menus {
     return [
       ['volume', 'VOLUMEN', s.volume], ['music', 'MÚSICA', s.music], ['engine', 'MOTORES', s.engine],
       ['sound', 'SONIDO', AU.on ? 'SÍ' : 'NO (N)'], ['invertPitch', 'MORRO ARRIBA CON', s.climbKey.toUpperCase()],
-      ['mouse', 'PILOTAR CON RATÓN', yes(s.mouse)], ['mouseInvert', 'RATÓN ARRIBA', s.mouseInvert ? 'BAJA EL MORRO' : 'SUBE EL MORRO'],
+      ['mouse', 'PILOTAR CON RATÓN', yes(s.mouse)], ['mouseStick', 'MODO DEL RATÓN', s.mouseStick ? 'PALANCA' : 'MIRA'], ['mouseSens', 'SENSIBILIDAD RATÓN', s.mouseSens],
+      ['mouseInvert', 'RATÓN ARRIBA', s.mouseInvert ? 'BAJA EL MORRO' : 'SUBE EL MORRO'],
       ['fovI', 'CAMPO DE VISIÓN', Math.round(CK.fovs[s.fovI] * 57.3) + ' GRADOS'], ['crt', 'EFECTO CRT', yes(s.crt)],
       ['instruments', 'MAPA DEL PANEL', yes(s.instruments)], ['fullscreen', 'PANTALLA COMPLETA', yes(s.fullscreen)],
       ['back', '', '» VOLVER «'],
@@ -241,6 +242,7 @@ export class Menus {
   optChange(name, d) {
     const s = SETTINGS;
     if (name === 'volume' || name === 'music' || name === 'engine') s[name] = clamp(s[name] + 10 * d, 0, 100);
+    else if (name === 'mouseSens') s.mouseSens = clamp(s.mouseSens + 10 * d, 10, 100);
     else if (name === 'sound') toggleMute();
     else if (name === 'fovI') s.fovI = clamp(s.fovI + d, 0, CK.fovs.length - 1);
     else if (name === 'back') return;
@@ -263,13 +265,13 @@ export class Menus {
     shade(G.optFrom === 'pause' ? 0.7 : 0.4);
     text('OPCIONES', UW / 2, 8, '#ffd23a', 3, 'center');
     this.optRows().forEach(([name, lab, v], i) => {
-      const y = 34 + i * 17, sel = i === G.optSel, bx = UW / 2 - 150, bw = 300;
+      const y = 33 + i * 16, sel = i === G.optSel, bx = UW / 2 - 150, bw = 300;
       box(bx, y - 4, bw, 15, sel ? SEL : 'rgba(2,6,18,0.8)', sel ? '#ffd23a' : LINE);
       if (name === 'back') { text(v, UW / 2, y + 1, sel ? '#7dff3a' : '#c8d0e0', 1.1, 'center'); return; }
       text(lab, bx + 8, y + 1, '#8a9ab0');
       text('<', UW / 2 - 14, y + 1, sel ? '#ffd23a' : '#4a5a70'); text('>', bx + bw - 10, y + 1, sel ? '#ffd23a' : '#4a5a70');
       if (typeof v === 'number') {
-        for (let k = 0; k < 10; k++) { ctx.fillStyle = k < v / 10 ? (name === 'music' ? '#7fd0ff' : name === 'engine' ? '#7dff3a' : '#ffb040') : '#1a2436'; ctx.fillRect(UW / 2 - 4 + k * 10, y + 1, 8, 5); }
+        for (let k = 0; k < 10; k++) { ctx.fillStyle = k < v / 10 ? (name === 'music' ? '#7fd0ff' : name === 'engine' ? '#7dff3a' : name === 'mouseSens' ? '#ffd23a' : '#ffb040') : '#1a2436'; ctx.fillRect(UW / 2 - 4 + k * 10, y + 1, 8, 5); }
         text(String(v), bx + bw - 22, y + 1, '#ffffff', 1, 'right');
       } else text(v, UW / 2 + 54, y + 1, sel ? '#ffffff' : '#c8d0e0', 1, 'center');
     });

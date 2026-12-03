@@ -36,75 +36,82 @@ function box(x, y, w, h, bg = 'rgba(2,6,18,0.8)', line = '#1d2c48') { ctx.fillSt
 const SHIP_DRAW = {
   lanza(th) {
     const hull = '#d8d4cc', dk = '#8a8680', red = '#c8382a';
-    PM([[-6, -2], [-2, -2], [1, -11], [-5, -11]], hull, dk);       // S-foils in X (seen from above)
-    PM([[-4, -8], [-1, -8], [0, -10], [-4, -10]], red);
-    R(-3, -11.5, 13, 1.5, '#b0aca4'); R(-3, 10, 13, 1.5, '#b0aca4');   // wingtip cannons
-    R(9, -11.5, 2, 1.5, red); R(9, 10, 2, 1.5, red);
-    R(-10, -5, 6, 3, '#9a968e'); R(-10, 2, 6, 3, '#9a968e');            // engines
-    P([[14, 0], [8, -1.6], [-9, -2.6], [-9, 2.6], [8, 1.6]], hull, dk);
-    R(1, -1, 4, 2, '#20283a'); R(-7, -0.5, 4, 1, '#e8c060');
-    if (th > 0.05) { glow('r', -11, -3.5, 3 + th * 3, 0.9); glow('r', -11, 3.5, 3 + th * 3, 0.9); }
+    PM([[0.7, -1.2], [-0.7, -9.6], [-2.4, -9.6], [-3.5, -1.2]], hull, dk);   // S-foils in X (seen from above)
+    PM([[-1.1, -7.4], [-2.6, -7.4], [-2.6, -8.2], [-1.1, -8.2]], red);
+    R(-2.4, -10.6, 9.6, 1.2, '#b0aca4'); R(-2.4, 9.4, 9.6, 1.2, '#b0aca4');   // wingtip cannons
+    R(6, -10.6, 1.2, 1.2, red); R(6, 9.4, 1.2, 1.2, red);
+    R(-6, -2.95, 3.4, 1.4, '#9a968e'); R(-6, 1.55, 3.4, 1.4, '#9a968e');   // engines
+    P([[7.5, 0], [3.9, -0.8], [-4.8, -0.95], [-4.8, 0.95], [3.9, 0.8]], hull, dk);
+    R(0.4, -0.5, 2.6, 1, '#20283a'); C(-1.7, 0, 0.5, '#e8c060');
+    if (th > 0.05) { glow('r', -6.4, -2.25, 2 + th * 2.5, 0.9); glow('r', -6.4, 2.25, 2 + th * 2.5, 0.9); }
   },
   vencejo(th) {
     const hull = '#dcd8d0', red = '#c83a2a';
-    P([[11, 0], [-6, -7.5], [-8, -6], [-8, 6], [-6, 7.5]], hull, '#8a8680');
-    PM([[6, -2], [-5, -6.5], [-6, -5], [4, -1]], red);
-    R(-7, -8.5, 7, 1.5, '#9a968e'); R(-7, 7, 7, 1.5, '#9a968e');
-    R(-9, -4, 3, 3, '#7a766e'); R(-9, 1, 3, 3, '#7a766e');
-    R(0, -1.2, 4, 2.4, '#20283a');
-    if (th > 0.05) { glow('r', -10, -2.5, 3 + th * 3); glow('r', -10, 2.5, 3 + th * 3); }
+    P([[11, 0], [3.5, -4.4], [-5, -5.4], [-5, 5.4], [3.5, 4.4]], hull, '#8a8680');
+    PM([[6, -1.5], [-3, -4.4], [-4, -3.6], [4, -0.8]], red);
+    R(0.4, -6, 5.2, 1.2, '#9a968e'); R(0.4, 4.8, 5.2, 1.2, '#9a968e');       // wingtip cannons
+    R(-6.3, -5.2, 6, 1.8, '#7a766e'); R(-6.3, 3.4, 6, 1.8, '#7a766e');       // engines
+    R(2.2, -0.7, 2.4, 1.4, '#20283a');
+    if (th > 0.05) { glow('r', -6.8, -4.3, 2.5 + th * 3); glow('r', -6.8, 4.3, 2.5 + th * 3); }
   },
   albatros(th) {
     const hull = '#d4d0c4', yel = '#d8b048';
-    R(-15, -9.5, 17, 4, '#b8b4a8'); R(-15, 5.5, 17, 4, '#b8b4a8');     // engine nacelles
-    R(-15, -9.5, 2, 4, '#5a5a62'); R(-15, 5.5, 2, 4, '#5a5a62');
-    R(-2, -8, 3, 16, '#a8a498');                                         // crossbar
-    R(-4, -2, 10, 4, '#a8a498');
-    P([[12, 0], [9, -3.5], [5, -3.5], [4, 0], [5, 3.5], [9, 3.5]], hull, '#7a766e');
-    R(7, -1, 3, 2, '#20283a'); R(4.5, -3.5, 1.5, 7, yel);
-    R(-8, -9.5, 2, 4, yel); R(-8, 5.5, 2, 4, yel);
-    if (th > 0.05) { glow('r', -16, -7.5, 3 + th * 3); glow('r', -16, 7.5, 3 + th * 3); }
+    R(-9.2, -8.35, 13.4, 1.9, '#b8b4a8'); R(-9.2, 6.45, 13.4, 1.9, '#b8b4a8');   // engine nacelles, trailing back
+    R(-10.6, -8.3, 1.4, 1.8, '#5a5a62'); R(-10.6, 6.5, 1.4, 1.8, '#5a5a62');
+    R(-4, -8.35, 1, 1.9, yel); R(-4, 6.45, 1, 1.9, yel);
+    R(-1.2, -7.7, 1.2, 15.4, '#a8a498');                                     // crossbar
+    P([[10.5, 0], [8.2, -0.6], [-1.3, -1.0], [-2.5, -0.8], [-2.5, 0.8], [-1.3, 1.0], [8.2, 0.6]], hull, '#7a766e');
+    R(4.4, -0.55, 2, 1.1, '#20283a'); R(6.1, -0.4, 3, 0.8, yel); C(2.6, 0, 0.9, '#5a5a62');   // canopy, nose stripe, turret
+    R(10, -0.6, 1.6, 0.3, '#5a5a62'); R(10, 0.3, 1.6, 0.3, '#5a5a62');       // nose cannons
+    if (th > 0.05) { glow('r', -11, -7.4, 2.5 + th * 3); glow('r', -11, 7.4, 2.5 + th * 3); }
   },
   martillo(th) {
     const hull = '#c8c4bc', dk = '#6a6660';
-    P([[3, -15], [5, -13], [5, 13], [3, 15], [-4, 15], [-6, 10], [-6, -10], [-4, -15]], hull, dk);  // main blade wing
-    R(-5, -2, 12, 4, '#a8a49c');                                          // S-foils
-    C(4, -14, 3.5, '#d8d4cc'); R(4, -15, 3, 2, '#20283a');                // cockpit pod
-    R(3, 12, 8, 2, '#8a8680'); R(4, -11, 6, 1.5, '#8a8680'); R(6, -1, 4, 2, '#8a8680');
-    R(-4, -9, 2, 6, '#c86a2a'); R(-4, 3, 2, 6, '#c86a2a');
-    C(-6, 0, 2.6, '#5a5a62');
-    if (th > 0.05) glow('r', -8, 0, 4 + th * 4);
+    // same plan as the 3D model: blade wing across, cockpit pod left, weapons pod right
+    P([[2.2, -13.2], [3, -11.5], [3, 11.5], [2.4, 13.2], [-2.6, 13.6], [-3.8, 10], [-3.8, -10], [-2.4, -13.2]], hull, dk);
+    R(-2.4, -10.5, 4, 21, '#8a8680');                                   // raised spine
+    R(-3.3, -9, 1.4, 6, '#c86a2a'); R(-3.3, 3, 1.4, 6, '#c86a2a');            // trim plates
+    R(2.5, -13.5, 6, 1, '#5a5a62'); R(2.5, 12.6, 6, 1, '#5a5a62'); R(3, -0.4, 5, 0.8, '#5a5a62');  // cannons
+    P([[7.1, -14.6], [4.9, -15.5], [-2.1, -15.9], [-2.1, -13.3], [4.9, -13.7]], '#d8d4cc', dk);   // cockpit pod
+    R(2.5, -15.1, 2.6, 1, '#20283a');
+    P([[5.2, 14.2], [3.6, 13.5], [-2.4, 13.25], [-2.4, 15.15], [3.6, 14.9]], '#c8c4bc', dk);    // weapons pod
+    R(-4.1, -1.5, 5, 3, '#a8a49c'); R(-1.6, -0.25, 4.8, 0.5, '#d8d4cc'); // engine block and S-foils
+    R(-4.8, -1.4, 0.8, 2.8, '#5a5a62');
+    if (th > 0.05) { glow('r', -5.5, -0.7, 2.5 + th * 3); glow('r', -5.5, 0.7, 2.5 + th * 3); }
   },
   espina(th) {
     const wing = '#2a2e38', fr = '#6a7080';
-    R(-7, -11, 14, 2.5, wing); R(-7, 8.5, 14, 2.5, wing);
-    R(-7, -11, 14, 0.8, fr); R(-7, 10.2, 14, 0.8, fr); R(-0.5, -11, 1, 2.5, fr); R(-0.5, 8.5, 1, 2.5, fr);
-    R(-1, -8.5, 2, 17, '#5a6070');
-    C(0, 0, 3.8, '#6a7080'); C(1.2, 0, 1.6, '#1a2230'); ctx.strokeStyle = '#8a96b0'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(1.2, 0, 1.6, 0, 6.283); ctx.stroke();
-    if (th > 0.05) glow('b', -4.5, 0, 2.5 + th * 3);
+    R(-5.2, -6.6, 12.3, 0.9, wing); R(-5.2, 5.7, 12.3, 0.9, wing);         // hexagonal panels, edge-on
+    R(-0.4, -5.8, 0.8, 11.6, '#5a6070');                                     // pylons
+    C(0, 0, 2.5, '#6a7080'); C(1.2, 0, 1.2, '#1a2230'); ctx.strokeStyle = '#8a96b0'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(1.2, 0, 1.2, 0, 6.283); ctx.stroke();
+    R(1.5, -1, 1.8, 0.4, fr); R(1.5, 0.6, 1.8, 0.4, fr);                    // chin cannons
+    if (th > 0.05) glow('b', -3, 0, 2 + th * 2.5);
   },
   aguijon(th) {
-    const wing = '#2a2e38', fr = '#6a7080';
-    PM([[-7, -8.5], [6, -8.5], [10, -12], [7, -12], [5, -11], [-7, -11]], wing, fr);
-    R(-1, -8.5, 2, 17, '#5a6070');
-    C(0, 0, 3.6, '#6a7080'); C(1.2, 0, 1.5, '#1a2230');
-    R(6, -12, 2, 1, '#ff5a4a'); R(6, 11, 2, 1, '#ff5a4a');
-    if (th > 0.05) glow('b', -4.5, 0, 2.5 + th * 3);
+    const wing = '#2a2e38';
+    R(-4.6, -6.5, 11.4, 0.9, wing); R(-4.6, 5.6, 11.4, 0.9, wing);         // dagger panels, edge-on
+    R(-0.4, -5.6, 0.8, 11.2, '#5a6070');
+    C(0, 0, 2.3, '#6a7080'); C(1.1, 0, 1.1, '#1a2230');
+    R(6.4, -6.4, 1.6, 0.6, '#ff5a4a'); R(6.4, 5.8, 1.6, 0.6, '#ff5a4a');   // wingtip cannons
+    if (th > 0.05) glow('b', -2.8, 0, 2 + th * 2.5);
   },
   mazo(th) {
     const wing = '#2a2e38', fr = '#6a7080';
-    PM([[-8, -11], [6, -11], [8, -10], [6, -8.5], [-8, -8.5]], wing, fr);
-    R(-1, -8.5, 2, 17, '#5a6070');
-    C(3, -3, 3.4, '#6a7080'); C(4, -3, 1.4, '#1a2230');                  // cockpit
-    P([[9, 3], [6, 5.5], [-7, 5.5], [-8, 3], [-7, 0.5], [6, 0.5]], '#5a6070', '#3a3e48');   // bomb bay
-    if (th > 0.05) { glow('b', -6, -3, 2.5 + th * 2.5); glow('b', -9, 3, 2.5 + th * 2.5); }
+    R(-5.8, -7.9, 12.3, 0.9, wing); R(-5.8, 7.0, 12.3, 0.9, wing);         // wing panels, edge-on
+    R(-0.35, -7.0, 0.7, 2.6, fr); R(-0.35, 4.0, 0.7, 3.0, fr); R(-0.8, -0.5, 1.6, 1, fr);   // pylons and connector
+    C(0.6, -2.3, 2.2, '#6a7080'); C(1.8, -2.3, 1.0, '#1a2230');               // cockpit
+    P([[4.7, 2.3], [2.9, 0.6], [-4.1, 0.5], [-4.1, 4.1], [2.9, 4.0]], '#5a6070', '#3a3e48');   // bomb pod
+    R(1.3, -3.1, 2.6, 0.35, fr); R(1.3, -1.8, 2.6, 0.35, fr);               // chin cannons
+    if (th > 0.05) { glow('b', -2.7, -2.3, 2 + th * 2.5); glow('b', -5.3, 2.3, 2.5 + th * 2.5); }
   },
   cuchilla(th) {
     const wing = '#2a2e38', fr = '#7a8090';
-    PM([[-6, -6], [4, -6], [7, -10], [2, -11], [-8, -11], [-9, -8]], wing, fr);
-    R(-9, -3.5, 7, 7, '#5a6070');
-    C(0, 0, 4, '#7a8090'); C(1.5, 0, 1.6, '#1a2230');
-    if (th > 0.05) { glow('b', -10, -2, 2.5 + th * 3); glow('b', -10, 2, 2.5 + th * 3); }
+    PM([[5, -6.1], [7, -6.6], [5.2, -8.0], [-0.5, -8.7], [-5.2, -8.6], [-4.2, -6.1]], wing, fr);   // bent wings
+    R(-0.3, -6, 0.6, 12, '#5a6070');
+    R(-3.2, -1.3, 2.6, 2.6, '#5a6070');
+    C(0, 0, 2.4, '#7a8090'); C(1.3, 0, 1.2, '#1a2230');
+    R(2.6, -1.5, 3.9, 0.4, fr); R(2.6, 1.1, 3.9, 0.4, fr);                  // twin cannons
+    if (th > 0.05) { glow('b', -3.6, -0.7, 2 + th * 2.5); glow('b', -3.6, 0.7, 2 + th * 2.5); }
   },
   drone() {
     P([[4, 0], [0, -4], [-4, 0], [0, 4]], '#9a9aa0', '#5a5a60'); ctx.strokeStyle = '#ffa040'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 6.283); ctx.stroke();
@@ -205,12 +212,28 @@ export function drawCockpitHUD(context, cam, cssW, cssH) {
   SCALE = cssH / VH; W = cssW / SCALE; H = VH;
   ctx.save(); ctx.scale(SCALE, SCALE);
   ckHUD();
-  // the mouse pointer, when it steers: a small ring and a line from the centre of the view
-  const m = HUDOPTS.mouse;
-  if (m && sim.player && sim.player.alive && G.state === 'play') {
-    const mx = m.x / SCALE, my = m.y / SCALE, cx = W / 2, cy = (H - PANEL_H) / 2;
-    ctx.strokeStyle = 'rgba(255,210,58,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(mx, my); ctx.stroke();
-    ctx.strokeStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(mx, my, 4, 0, 6.283); ctx.stroke();
+  // mouse aim: the sight the mouse moves (where the lasers go), with a faint line from the nose,
+  // which turns to follow it
+  const p = sim.player, live = HUDOPTS.mouse && p && p.alive && G.state === 'play', a = live && p.mouseAim, st = live && p.mouseStick;
+  // mouse as a stick: its dead zone at the centre of the view and where the stick is now
+  if (st) {
+    const cx = Math.round(W / 2) + 0.5, cy = Math.round((H - PANEL_H) / 2) + 0.5, R = (H - PANEL_H) * 0.3;
+    const mx = cx + st.x * R, my = cy + st.y * R, off = Math.hypot(st.x, st.y) > 0.08;
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,210,58,0.22)'; ctx.beginPath(); ctx.arc(cx, cy, R * 0.08 + 1, 0, 6.283); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.stroke();
+    if (off) { ctx.strokeStyle = 'rgba(255,210,58,0.4)'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(mx, my); ctx.stroke(); }
+    ctx.strokeStyle = off ? '#ffd23a' : 'rgba(255,210,58,0.5)'; ctx.beginPath(); ctx.arc(mx, my, 3, 0, 6.283); ctx.stroke();
+  }
+  if (a) {
+    const cp = Math.cos(p.pitch), q = ckPt(p.x + a.x * 2000, p.y + a.y * 2000, p.z + a.z * 2000);
+    const n = ckPt(p.x + Math.cos(p.a) * cp * 2000, p.y + Math.sin(p.a) * cp * 2000, p.z + Math.sin(p.pitch) * 2000);
+    if (q) {
+      const mx = Math.round(q.x) + 0.5, my = Math.round(q.y) + 0.5, on = p.focus ? '#ff4a3a' : '#ffd23a';
+      if (n && Math.hypot(q.x - n.x, q.y - n.y) > 7) { ctx.strokeStyle = 'rgba(255,210,58,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(mx, my); ctx.stroke(); }
+      ctx.strokeStyle = on; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx, my, 5, 0, 6.283); ctx.stroke();
+      ctx.fillStyle = on; for (const [dx, dy] of [[-9, 0], [6, 0], [0, -9], [0, 6]]) ctx.fillRect(mx - 0.5 + dx, my - 0.5 + dy, dx ? 3 : 1, dy ? 3 : 1);
+      ctx.fillRect(mx - 0.5, my - 0.5, 1, 1);
+    }
   }
   drawHUD();
   ctx.restore();

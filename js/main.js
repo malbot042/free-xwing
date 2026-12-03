@@ -63,6 +63,8 @@ class Game {
     INPUT.invertPitch = s.invertPitch;
     INPUT.mouse.on = s.mouse;
     INPUT.mouse.invert = s.mouseInvert;
+    INPUT.mouse.stick = s.mouseStick;
+    INPUT.mouse.sens = 2 ** ((s.mouseSens - 50) / 25);
     HUDOPTS.mini = s.instruments;
     if (name === 'fullscreen') {
       const full = Boolean(document.fullscreenElement);
@@ -141,6 +143,8 @@ class Game {
     const steer = INPUT.mouse.on && G.state === 'play';
     document.body.style.cursor = steer ? 'none' : 'default';
     HUDOPTS.mouse = steer ? this.mousePx : null;
+    // out of flight (pause, menus) the pointer is free again
+    if (!steer && document.pointerLockElement) document.exitPointerLock();
     const inFlight = !(MENU_STATES.includes(G.state) || (G.state === 'options' && G.optFrom !== 'pause'));
     const sc = inFlight ? scene() : SCENES[G.sceneI] || SCENES[0];
     this.view.setScene(sc, inFlight ? G.skyA || 0 : 0);
@@ -216,6 +220,8 @@ function run() {
   const M = INPUT.mouse;
   window.addEventListener('mousemove', (e) => {
     game.mousePx.x = e.clientX; game.mousePx.y = e.clientY;
+    // mouse aim works on movement, so it keeps going with the pointer captured
+    if (M.on && G.state === 'play') { M.dx += e.movementX || 0; M.dy += e.movementY || 0; }
     const cy = C.HEIGHT * (1 - 70 / 360) / 2;
     M.x = (e.clientX - C.WIDTH / 2) / (C.WIDTH * 0.22);
     M.y = (e.clientY - cy) / (C.HEIGHT * 0.28);
@@ -223,10 +229,14 @@ function run() {
   window.addEventListener('mousedown', (e) => {
     auInit();
     if (!M.on) return;
+    // capture the pointer in flight, so the mouse never runs into the edge of the screen
+    if (G.state === 'play' && !document.pointerLockElement && document.body.requestPointerLock) document.body.requestPointerLock();
     if (e.button === 0) M.down = true;
     else if (e.button === 2) game.pressed.rmb = true;
   });
   window.addEventListener('mouseup', (e) => { if (e.button === 0) M.down = false; });
+  // the pointer leaving the window centres the stick, so the fighter does not keep turning
+  document.documentElement.addEventListener('mouseleave', () => { M.x = M.y = 0; M.down = false; });
   window.addEventListener('contextmenu', (e) => { if (M.on) e.preventDefault(); });
   window.addEventListener('blur', () => { for (const k in game.keys) game.keys[k] = false; M.down = false; });
   window.addEventListener('resize', () => game.resize());

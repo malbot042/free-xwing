@@ -8,7 +8,7 @@ import { angTo, approach, clamp, dist, fbm, hash, lerp, mulberry, pick, polyIn, 
 // keyboard state, set by the main loop every frame
 let KEYS = {}, pressed = {};
 const K = (k) => !!KEYS[k];
-export const INPUT = { invertPitch: true, mouse: { on: false, x: 0, y: 0, down: false, invert: false } };
+export const INPUT = { invertPitch: true, mouse: { on: false, stick: false, x: 0, y: 0, dx: 0, dy: 0, sx: 0, sy: 0, sens: 1, down: false, invert: false } };
 // glow colours (the view maps them to RGB)
 const GL = { b: 'b', o: 'o', g: 'g', r: 'r', y: 'y', w: 'w', p: 'p' };
 const vol = (x, y) => (G.cam ? clamp(1.15 - Math.hypot(x - G.cam.x, y - G.cam.y) / 650, 0, 1) : 1);
@@ -205,6 +205,13 @@ function shipPhysics(s, dt) {
     // sin mando y cerca del nivel, la nave se nivela sola despacio, planeando
     if (!I.prate && !I.yrate && !I.rollIn && Math.cos(s.pitch) * Math.cos(s.roll) > 0.5) { const lv = Math.round(s.pitch / Math.PI) * Math.PI, d = s.pitch - lv; if (Math.abs(d) < 0.6) s.pv = approach(s.pv, -d * 1.1, 1.2 * dt); }
     s.pitch += s.pv * dt;
+    // keep the attitude canonical: past the vertical (half a loop) the same attitude is written as
+    // heading + 180, pitch mirrored and rolled 180 (upside down), so the heading always points where
+    // the nose goes and everything that uses it (radar, map, cannons, exhaust, formation) stays right
+    if (Math.cos(s.pitch) < 0) {
+      s.a = wrap(s.a + Math.PI); s.pitch = wrap(Math.PI - s.pitch); s.roll = (s.roll || 0) + Math.PI; s.pv = -s.pv;
+      s.flips = (s.flips || 0) + 1;   // the chase camera applies the same change
+    }
   } else if (!drone) {
     s.avT = null; s.roll = 0; s.rr = 0;
     // tras un rizo, vuelve a una actitud normal equivalente (mismo morro, sin ir boca abajo)
@@ -237,7 +244,16 @@ function shipPhysics(s, dt) {
   const want = s.avT != null && I.prate != null ? clamp(s.avT, -rate * 1.3, rate * 1.3) : aiR ? clamp(wrap(I.aim - s.a) * 2.5, -aiR * Math.sqrt(t.turn * 4.3), aiR * Math.sqrt(t.turn * 4.3)) : clamp(wrap(I.aim - s.a) * 4.5, -rate, rate);
   s.av = approach(s.av || 0, want, rate * (aiR ? 2.6 : 7) * dt);
   s.a = wrap(s.a + s.av * dt);
-  s.bank = approach(s.bank || 0, clamp(s.av / t.turn, -1, 1) * 0.6 * (Math.cos(s.pitch) < 0 ? -1 : 1), dt * 3);
+  const inv = Math.cos(s.pitch) < 0 ? -1 : 1;
+  if (s === player && I.prate != null) {
+    // the player's fighter tips its wings well into a turn, like a flip with A/D, on a spring that
+    // overshoots a little and settles: the wings swing in and out as the turn starts and ends
+    // the turn as the pilot sees it: the yaw rate in the fighter's own frame (rolled or not)
+    const rl = s.roll || 0, wb = -(s.pv || 0) * Math.sin(rl) + s.av * Math.cos(s.pitch) * Math.cos(rl);
+    const bt = clamp((I.yrate || 0) * 0.7 + wb / t.turn * 0.4, -1, 1) * 0.85;
+    s.bankV = (s.bankV || 0) + ((bt - (s.bank || 0)) * 38 - (s.bankV || 0) * 7) * Math.min(dt, 0.05);
+    s.bank = (s.bank || 0) + s.bankV * Math.min(dt, 0.05);
+  } else s.bank = approach(s.bank || 0, clamp(s.av / t.turn, -1, 1) * 0.6 * inv, dt * 3);
   // los virajes cerrados cuestan velocidad, como a un avión
   if (!drone) s.v = Math.max(vmin, s.v - Math.abs(s.av) / t.turn * t.spd * 0.22 * dt);
   // tonel: impulso lateral corto con un instante de invulnerabilidad a los láseres
@@ -254,15 +270,15 @@ function shipPhysics(s, dt) {
   if (s.z < fl) {
     s.z = fl;
     // suelo sólido (Estrella de la Muerte, superficie de Hoth): rozarlo daña y la nave rebota hacia arriba
-    if (scene().solid && s.vz < -25 && !drone) {
-      damage(s, -s.vz * 0.12, s.x, s.y, null); spark(s.x, s.y, scene().ground === 'snow' ? '#ffffff' : '#ffd080', 10, 140, s.z);
-      if (s === player) { SFX.small(0.8); G.shake = Math.max(G.shake, 4); }
+    if (scene().solid && s.vz < -10 && !drone) {
+      spark(s.x, s.y, scene().ground === 'snow' ? '#ffffff' : '#ffd080', 10, 140, s.z);
+      if (crash(s, s.x, s.y, -s.vz * 0.12)) return;
       s.pitch = Math.max(s.pitch, 0.25); s.pv = Math.max(s.pv || 0, 0.6);
     }
   }
   // dentro de la zanja: las paredes también son sólidas
   if (scene().trench && s.z < floorBase() && Math.abs(s.y) > TRENCH_W - t.r) {
-    const sy = Math.sign(s.y) || 1; s.y = sy * (TRENCH_W - t.r); if (s.vy * sy > 0) { if (Math.abs(s.vy) > 40 && !drone) { damage(s, Math.abs(s.vy) * 0.08, s.x, s.y + sy * t.r, null); spark(s.x, s.y + sy * t.r, '#ffd080', 8, 120, s.z); if (s === player) SFX.small(0.7); } s.vy *= -0.3; }
+    const sy = Math.sign(s.y) || 1; s.y = sy * (TRENCH_W - t.r); if (s.vy * sy > 0) { if (Math.abs(s.vy) > 15 && !drone && crash(s, s.x, s.y + sy * t.r, Math.abs(s.vy) * 0.08)) return; s.vy *= -0.3; }
   }
   const dvx = ca * hv - sa * lat, dvy = sa * hv + ca * lat, grip = Math.min(1, (boosting ? 2.4 : 3.4) * dt);   // agarre bajo: derrapa un poco en las curvas
   s.vx += (dvx - s.vx) * grip; s.vy += (dvy - s.vy) * grip;
@@ -387,6 +403,16 @@ function damage(e, dmg, x, y, src, sub) {
     e.hull -= dmg; e.flash = 0.5; spark(x, y, '#ffd080', 3);
     if (e.hull <= 0 && !e.dying) { e.dying = 2.6; e.hull = 0; if (src && src.side === 0) G.capKills = (G.capKills || 0) + 1; }
   }
+}
+// a real crash (another fighter, an asteroid, a capital ship, solid ground or the trench walls)
+// destroys the fighter; in training, where you cannot die, it only damages it and bounces off
+function crash(s, x, y, dmg) {
+  if (!s.alive) return false;
+  spark(x, y, '#ffd080', 14, 200, s.z);
+  if (s.god) { damage(s, dmg, x, y, null); if (s === player) { SFX.small(0.8); G.shake = Math.max(G.shake, 4); } return false; }
+  s.shield = 0; s.hull = 0; killShip(s, null);
+  if (s === player) G.shake = Math.max(G.shake, 9);
+  return true;
 }
 function killShip(s, src) {
   if (!s.alive) return;
@@ -526,9 +552,10 @@ function collide(dt) {
       s.x = r.x + nx * m; s.y = r.y + ny * m; s.z = r.z + nz * m;
       if (vn < 0) {
         s.vx -= 1.6 * vn * nx; s.vy -= 1.6 * vn * ny; s.pitch = clamp(s.pitch + nz * 0.5, -0.8, 0.8);
-        if (-vn > 60) { damage(s, -vn * 0.05, s.x - nx * s.t.r, s.y - ny * s.t.r, null); spark(s.x - nx * s.t.r, s.y - ny * s.t.r, '#d8c8a8', 6, 120, s.z); if (s === player) SFX.small(0.6); }
+        if (-vn > 10) { const hx = s.x - nx * s.t.r, hy = s.y - ny * s.t.r; spark(hx, hy, '#d8c8a8', 6, 120, s.z); if (crash(s, hx, hy, -vn * 0.05)) { hitRock(r, 60, hx, hy); break; } }
       }
     }
+    if (!s.alive) continue;
     // naves capitales: bloques desde la cubierta (z = 0) hasta su quilla
     for (const c of ents) {
       if (c.kind !== 'cap' || !c.alive || Math.hypot(c.x - s.x, c.y - s.y) > c.R + s.t.r) continue;
@@ -538,21 +565,22 @@ function collide(dt) {
       if (!inside && n.d > s.t.r * 0.7) continue;
       // sale por donde menos ha entrado: arriba, abajo o por el costado
       const up = rz - s.z, down = s.z + h + rz, side = inside ? n.d + s.t.r * 0.7 : s.t.r * 0.7 - n.d;
-      if (inside && up <= down && up <= side) { s.z = rz; if (s.vz < 0) { if (-s.vz > 50) { damage(s, -s.vz * 0.1, s.x, s.y, null); spark(s.x, s.y, '#ffd080', 8, 120, 0); if (s === player) SFX.small(0.7); } s.pitch = Math.max(s.pitch, 0.15); } continue; }
-      if (inside && down < side) { s.z = -h - rz; if (s.vz > 0) { if (s.vz > 50) damage(s, s.vz * 0.1, s.x, s.y, null); s.pitch = Math.min(s.pitch, -0.15); } continue; }
+      if (inside && up <= down && up <= side) { s.z = rz; if (s.vz < 0) { if (-s.vz > 10 && crash(s, s.x, s.y, -s.vz * 0.1)) break; s.pitch = Math.max(s.pitch, 0.15); } continue; }
+      if (inside && down < side) { s.z = -h - rz; if (s.vz > 0) { if (s.vz > 10 && crash(s, s.x, s.y, s.vz * 0.1)) break; s.pitch = Math.min(s.pitch, -0.15); } continue; }
       let nx = l.x - n.x, ny = l.y - n.y, d = Math.hypot(nx, ny) || 1; nx /= d; ny /= d; if (inside) { nx = -nx; ny = -ny; }
       const m = s.t.r * 0.7 + 1, w = L2W(c, n.x + nx * m, n.y + ny * m); s.x = w.x; s.y = w.y;
       const ca = Math.cos(c.a), sa = Math.sin(c.a), wx = ca * nx - sa * ny, wy = sa * nx + ca * ny, vn = (s.vx - c.vx) * wx + (s.vy - c.vy) * wy;
-      if (vn < 0) { s.vx -= 1.5 * vn * wx; s.vy -= 1.5 * vn * wy; if (-vn > 40) { damage(s, -vn * 0.1, s.x, s.y, null); spark(s.x - wx * 6, s.y - wy * 6, '#ffd080', 8, 120, s.z); if (s === player) SFX.small(0.7); } }
+      if (vn < 0) { if (-vn > 10 && crash(s, s.x - wx * 6, s.y - wy * 6, -vn * 0.1)) break; s.vx -= 1.5 * vn * wx; s.vy -= 1.5 * vn * wy; }
     }
   }
   // cazas entre sí
   for (let i = 0; i < ships.length; i++) for (let j = i + 1; j < ships.length; j++) {
-    const a = ships[i], b = ships[j], m = (a.t.r + b.t.r) * 0.7, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    const a = ships[i], b = ships[j]; if (!a.alive || !b.alive) continue;
+    const m = (a.t.r + b.t.r) * 0.7, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
     if (Math.abs(dx) > m || Math.abs(dy) > m || Math.abs(dz) > m) continue; const d = Math.hypot(dx, dy, dz); if (d >= m || d === 0) continue;
     const nx = dx / d, ny = dy / d, nz = dz / d, rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz, push = (m - d) / 2;
     a.x -= nx * push; a.y -= ny * push; a.z -= nz * push; b.x += nx * push; b.y += ny * push; b.z += nz * push;
-    if (rv < 0) { a.vx += rv * nx * 0.8; a.vy += rv * ny * 0.8; b.vx -= rv * nx * 0.8; b.vy -= rv * ny * 0.8; if (-rv > 60) { damage(a, -rv * 0.025, a.x + nx * 5, a.y + ny * 5, null); damage(b, -rv * 0.025, b.x - nx * 5, b.y - ny * 5, null); } }
+    if (rv < 0) { a.vx += rv * nx * 0.8; a.vy += rv * ny * 0.8; b.vx -= rv * nx * 0.8; b.vy -= rv * ny * 0.8; if (-rv > 10) { const hx = a.x + nx * a.t.r * 0.7, hy = a.y + ny * a.t.r * 0.7; crash(a, hx, hy, -rv * 0.025); crash(b, hx, hy, -rv * 0.025); } }
   }
 }
 
@@ -715,7 +743,7 @@ function wingmen(n, x, y, a, list) {
 function enemyGroup(n, x, y, a, list, o = {}) {
   const out = [];
   for (let i = 0; i < n; i++) {
-    const id = pick(list), e = spawnShip(id, 1, x + rand(-120, 120), y + rand(-120, 120), a, { name: 'BANDIDO', role: o.role || (BOMBERS[otherFac(G.fac)].includes(id) ? 'bomber' : 'fighter') });
+    const id = pick(list), e = spawnShip(id, 1, x + rand(-120, 120), y + rand(-120, 120), a, { name: 'BANDIDO', role: o.role || (BOMBERS[otherFac(G.fac)].includes(id) ? 'bomber' : 'fighter'), z: o.z != null ? o.z + rand(0, 30) : undefined });
     if (o.guard) e.ai.guard = o.guard; if (o.forced) e.ai.forced = o.forced; if (o.home) e.ai.home = o.home;
     out.push(e);
   }
@@ -747,13 +775,12 @@ function controlPlayer(dt) {
   kb.r = ramp(kb.r, (K('d') ? 1 : 0) - (K('a') ? 1 : 0), 3);
   const soft = (v) => v * Math.abs(v) * 0.55 + v * 0.45;
   let pr = soft(kb.p) * (INPUT.invertPitch ? -0.72 : 0.72), yr = soft(kb.y) * 0.55;
-  // optional mouse: the pointer's offset from the centre of the view steers, like a stick
+  // optional mouse aim: the mouse moves a sight held fixed in space (where the lasers go) and the
+  // fighter turns by itself to bring its nose onto it
   const M = INPUT.mouse;
-  if (M.on) {
-    const dz = (v) => (Math.abs(v) < 0.05 ? 0 : (v - Math.sign(v) * 0.05) / 0.95), mc = (v) => v * Math.abs(v) * 0.4 + v * 0.6;
-    yr += mc(clamp(dz(M.x), -1, 1)) * 0.8;
-    pr += -mc(clamp(dz(M.y), -1, 1)) * 0.8 * (M.invert ? -1 : 1);
-  }
+  if (M.on && M.stick) { p.mouseAim = null; mouseStick(p, M, (q, w) => { pr += q; yr += w; }); }
+  else if (M.on) { p.mouseStick = null; mouseSteer(p, dt, M, Math.abs(kb.p) + Math.abs(kb.y) > 0.02, (q, w) => { pr += q; yr += w; }); }
+  else { p.mouseAim = p.mouseStick = null; M.dx = M.dy = 0; }
   I.prate = clamp(pr, -1, 1);
   I.yrate = clamp(yr, -1, 1);
   // turning tips the wings slightly into the turn, as a plane would
@@ -763,6 +790,7 @@ function controlPlayer(dt) {
   if (pressed.q) I.roll = -1; else if (pressed.e) I.roll = 1;
   I.boost = K('shift');
   keyboardAim(p, dt);
+  if (M.on && !M.stick) mouseGuns(p);
   if (K(' ') || (M.on && M.down)) fireLasers(p);
   if (pressed.m || pressed.f || (M.on && pressed.rmb)) {
     if (!p.target) { const c = enemyNearNose(); if (c) setTarget(c); }
@@ -794,6 +822,57 @@ function noseAngle(p, x, y, z) {
   const cp = Math.cos(p.pitch), fx = Math.cos(p.a) * cp, fy = Math.sin(p.a) * cp, fz = Math.sin(p.pitch);
   const dx = x - p.x, dy = y - p.y, dz = z - p.z, d = Math.hypot(dx, dy, dz) || 1;
   return { ang: Math.acos(clamp((dx * fx + dy * fy + dz * fz) / d, -1, 1)), d, dx: dx / d, dy: dy / d, dz: dz / d };
+}
+/** The fighter's forward, right and up axes (simulation coordinates) from heading, pitch and roll. */
+function bodyAxes(s) {
+  const ca = Math.cos(s.a), sa = Math.sin(s.a), cp = Math.cos(s.pitch), sp = Math.sin(s.pitch), r = s.roll || 0, cr = Math.cos(r), sr = Math.sin(r);
+  const f = [ca * cp, sa * cp, sp], r0 = [-sa, ca, 0], u0 = [-ca * sp, -sa * sp, cp];
+  return { f, rt: [r0[0] * cr - u0[0] * sr, r0[1] * cr - u0[1] * sr, -u0[2] * sr], up: [u0[0] * cr + r0[0] * sr, u0[1] * cr + r0[1] * sr, u0[2] * cr] };
+}
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const MOUSE_SENS = 0.0022, AIM_MAX = 0.6;   // radians per pixel; how far the sight may stray from the nose
+// mouse aim: move the sight with the mouse, then steer the nose toward it (pitch and yaw in the
+// fighter's own frame, so it works rolled and upside down). Steering with the keys takes over and
+// the sight rides along with the nose
+function mouseSteer(p, dt, M, keys, add) {
+  const { f, rt, up } = bodyAxes(p);
+  if (!p.mouseAim || keys) p.mouseAim = { x: f[0], y: f[1], z: f[2] };
+  // the mouse turns the sight around the fighter's own axes, as the screen shows it
+  const k = MOUSE_SENS * (M.sens || 1), yaw = M.dx * k, pit = -M.dy * k * (M.invert ? -1 : 1); M.dx = M.dy = 0;
+  let a = [p.mouseAim.x, p.mouseAim.y, p.mouseAim.z];
+  let ef = dot3(a, f), er = Math.atan2(dot3(a, rt), ef) + yaw, eu = Math.atan2(dot3(a, up), ef) + pit;
+  // keep it within reach of the nose (and on screen)
+  const m = Math.hypot(er, eu); if (m > AIM_MAX) { er *= AIM_MAX / m; eu *= AIM_MAX / m; }
+  const tr = Math.tan(er), tu = Math.tan(eu);
+  a = [f[0] + rt[0] * tr + up[0] * tu, f[1] + rt[1] * tr + up[1] * tu, f[2] + rt[2] * tr + up[2] * tu];
+  const n = Math.hypot(a[0], a[1], a[2]); p.mouseAim = { x: a[0] / n, y: a[1] / n, z: a[2] / n };
+  if (keys) return;
+  // steer: full rate a little off the sight, gentle near it so the nose settles without wobbling
+  const g = (e) => clamp(e * 3.2, -1, 1) * (Math.abs(e) < 0.02 ? Math.abs(e) / 0.02 : 1);
+  add(g(eu) * 0.9, g(er) * 0.9);
+}
+// mouse as a stick: moving the mouse pushes a virtual stick that stays where it is left, so the
+// fighter keeps turning until the mouse comes back to the centre (a small dead zone there)
+const STICK_SENS = 0.004;   // stick travel per pixel: full deflection after ~250 px
+function mouseStick(p, M, add) {
+  if (M.owner !== p) { M.owner = p; M.sx = M.sy = 0; }   // a new fighter starts centred
+  const k = STICK_SENS * (M.sens || 1);
+  M.sx = clamp(M.sx + M.dx * k, -1, 1); M.sy = clamp(M.sy + M.dy * k, -1, 1); M.dx = M.dy = 0;
+  p.mouseStick = { x: M.sx, y: M.sy };
+  const dz = (v) => (Math.abs(v) < 0.08 ? 0 : (v - Math.sign(v) * 0.08) / 0.92), mc = (v) => v * Math.abs(v) * 0.4 + v * 0.6;
+  add(-mc(dz(M.sy)) * (M.invert ? -1 : 1), mc(dz(M.sx)));
+}
+// with the mouse, the lasers go where the sight points (the cannons swing within their cone); the
+// auto-aim still helps when the sight is right on a target
+function mouseGuns(p) {
+  const a = p.mouseAim; if (!a) return;
+  if (p.gunDir && p.gunDir.x * a.x + p.gunDir.y * a.y + p.gunDir.z * a.z > Math.cos(0.06)) return;
+  const { f } = bodyAxes(p), c = clamp(a.x * f[0] + a.y * f[1] + a.z * f[2], -1, 1), ang = Math.acos(c), lim = GUN_CONE * 0.5;
+  if (ang <= lim) { p.gunDir = { ...a }; return; }
+  // beyond the cone: as far toward the sight as the cannons swing
+  const k = Math.sin(lim) / Math.sin(ang), j = Math.cos(lim) - c * k;
+  const d = [f[0] * j + a.x * k, f[1] * j + a.y * k, f[2] * j + a.z * k], n = Math.hypot(...d);
+  p.gunDir = { x: d[0] / n, y: d[1] / n, z: d[2] / n };
 }
 function keyboardAim(p) {
   const t = p.target; p.focus = null; p.gunOut = false;
@@ -1062,7 +1141,7 @@ const MISSION_IMPL = {
     update(dt) {
       for (const c of this.caps) if (c.alive && c.launch && !c.dying) {
         c.launch.t -= dt;
-        if (c.launch.t <= 0 && alive(1).length < 5 && (c.launch.n = (c.launch.n || 0) + 1) <= 6) { c.launch.t = c.launch.every / diff().n; const p = L2W(c, c.c.hangar[0], c.c.hangar[1]); enemyGroup(2, p.x, p.y, c.a + Math.PI / 2, FIGHTERS[EF()], { home: c }); radio('CONTROL', 'LA NAVE LANZA CAZAS.', '#ffd23a'); }
+        if (c.launch.t <= 0 && alive(1).length < 5 && (c.launch.n = (c.launch.n || 0) + 1) <= 6) { c.launch.t = c.launch.every / diff().n; const p = L2W(c, c.c.hangar[0], c.c.hangar[1]); enemyGroup(2, p.x, p.y, c.a + Math.PI / 2, FIGHTERS[EF()], { home: c, z: 30 }); /* they take off above the deck, clear of the hull */ radio('CONTROL', 'LA NAVE LANZA CAZAS.', '#ffd23a'); }
       }
       const live = this.caps.filter(c => c.alive);
       if (!live.length && !G.over) endGame(true, 'OBJETIVO DESTRUIDO');

@@ -16,46 +16,47 @@ export const TORP = {
   bomb: { name: 'BOMBA DE FOTONES', short: 'BOMBAS', rech: 5, dmg: 200, vs: 32, spd: 300, acc: 500, turn: 1.2, life: 5, blast: 60, cd: 1.2, col: '#ff8ae0', gl: 'p' },
 };
 
-// fighters: the nose points to +x; guns = cannons in local coordinates; link = cannons per shot
+// fighters: the nose points to +x; guns = cannon muzzles in local coordinates (metres, matching the
+// 3D models in models.js and the panel schematics in cockpit.js); link = cannons per shot
 export const SHIPS = {
   lanza: {
     id: 'lanza', name: 'X-WING', fac: 'lib', role: 'CAZA POLIVALENTE', hull: 100, shield: 50, spd: 235, acc: 360, turn: 3.7, r: 10,
-    guns: [[7, -10], [7, 10], [7, -7], [7, 7]], link: 2, gun: { dmg: 9, cd: 0.13, cost: 3.2, spd: 780, life: 0.85 }, torp: 'proton', nt: 6,
+    guns: [[7, -10.1], [7, 10.1], [7, -9.7], [7, 9.7]], link: 2, gun: { dmg: 9, cd: 0.13, cost: 3.2, spd: 780, life: 0.85 }, torp: 'proton', nt: 6,
     desc: 'EQUILIBRADO: 4 CAÑONES LÁSER, ESCUDOS Y TORPEDOS DE FOTONES',
   },
   vencejo: {
     id: 'vencejo', name: 'A-WING', fac: 'lib', role: 'INTERCEPTOR', hull: 75, shield: 35, spd: 305, acc: 480, turn: 4.6, r: 8,
-    guns: [[3, -7], [3, 7]], link: 2, gun: { dmg: 7, cd: 0.1, cost: 2.4, spd: 820, life: 0.8 }, torp: 'conc', nt: 12,
+    guns: [[5.5, -5.4], [5.5, 5.4]], link: 2, gun: { dmg: 7, cd: 0.1, cost: 2.4, spd: 820, life: 0.8 }, torp: 'conc', nt: 12,
     desc: 'EL MÁS RÁPIDO DE LA ALIANZA: FRÁGIL PERO LETAL',
   },
   albatros: {
     id: 'albatros', name: 'Y-WING', fac: 'lib', role: 'CAZABOMBARDERO', hull: 150, shield: 55, spd: 180, acc: 250, turn: 2.9, r: 11,
-    guns: [[12, -2], [12, 2]], link: 2, gun: { dmg: 9, cd: 0.19, cost: 3, spd: 740, life: 0.85 }, torp: 'proton', nt: 10, turret: true,
+    guns: [[11.5, -0.45], [11.5, 0.45]], link: 2, gun: { dmg: 9, cd: 0.19, cost: 3, spd: 740, life: 0.85 }, torp: 'proton', nt: 10, turret: true,
     desc: 'LENTO Y DURO. SU ARTILLERO DE COLA DISPARA SOLO A LOS CAZAS CERCANOS',
   },
   martillo: {
     id: 'martillo', name: 'B-WING', fac: 'lib', role: 'CAZA DE ASALTO', hull: 170, shield: 80, spd: 190, acc: 260, turn: 2.6, r: 13,
-    guns: [[8, -13], [8, 13], [6, 0]], link: 3, gun: { dmg: 11, cd: 0.2, cost: 4.4, spd: 760, life: 0.9 }, torp: 'proton', nt: 12,
+    guns: [[8.5, -13], [8.5, 13], [8, 0]], link: 3, gun: { dmg: 11, cd: 0.2, cost: 4.4, spd: 760, life: 0.9 }, torp: 'proton', nt: 12,
     desc: 'BLINDADO Y CON MUCHA POTENCIA DE FUEGO CONTRA NAVES CAPITALES',
   },
   espina: {
     id: 'espina', name: 'TIE/LN', fac: 'dom', role: 'CAZA DE LÍNEA', hull: 110, shield: 0, spd: 270, acc: 440, turn: 4.3, r: 9,
-    guns: [[6, -2], [6, 2]], link: 2, gun: { dmg: 8, cd: 0.11, cost: 2.4, spd: 800, life: 0.82 }, torp: 'conc', nt: 4,
+    guns: [[3.3, -0.8], [3.3, 0.8]], link: 2, gun: { dmg: 8, cd: 0.11, cost: 2.4, spd: 800, life: 0.82 }, torp: 'conc', nt: 4,
     desc: 'ÁGIL Y BARATO. SIN ESCUDOS: MEJOR NO DEJARSE ALCANZAR',
   },
   aguijon: {
     id: 'aguijon', name: 'TIE INTERCEPTOR', fac: 'dom', role: 'INTERCEPTOR', hull: 115, shield: 0, spd: 315, acc: 520, turn: 4.8, r: 9,
-    guns: [[5, -8], [5, 8], [5, -6], [5, 6]], link: 2, gun: { dmg: 8, cd: 0.1, cost: 2.6, spd: 820, life: 0.8 }, torp: 'conc', nt: 6,
+    guns: [[8, -6.1], [8, 6.1], [8, -5.9], [8, 5.9]], link: 2, gun: { dmg: 8, cd: 0.1, cost: 2.6, spd: 820, life: 0.8 }, torp: 'conc', nt: 6,
     desc: 'CUATRO CAÑONES Y LA MAYOR VELOCIDAD DEL IMPERIO',
   },
   mazo: {
     id: 'mazo', name: 'TIE BOMBER', fac: 'dom', role: 'BOMBARDERO', hull: 210, shield: 0, spd: 185, acc: 260, turn: 2.7, r: 12,
-    guns: [[8, -3], [8, 3]], link: 2, gun: { dmg: 9, cd: 0.2, cost: 3, spd: 740, life: 0.85 }, torp: 'bomb', nt: 8,
+    guns: [[3.9, -3.0], [3.9, -1.6]], link: 2, gun: { dmg: 9, cd: 0.2, cost: 3, spd: 740, life: 0.85 }, torp: 'bomb', nt: 8,
     desc: 'BOMBAS DE FOTONES DEVASTADORAS CONTRA NAVES GRANDES',
   },
   cuchilla: {
     id: 'cuchilla', name: 'TIE ADVANCED', fac: 'dom', role: 'CAZA DE ÉLITE', hull: 130, shield: 50, spd: 280, acc: 450, turn: 4.4, r: 10,
-    guns: [[7, -3], [7, 3]], link: 2, gun: { dmg: 11, cd: 0.11, cost: 3, spd: 820, life: 0.85 }, torp: 'conc', nt: 8,
+    guns: [[6.5, -1.3], [6.5, 1.3]], link: 2, gun: { dmg: 11, cd: 0.11, cost: 3, spd: 820, life: 0.85 }, torp: 'conc', nt: 8,
     desc: 'PROTOTIPO CON ESCUDOS: EL CAZA DE LOS ASES',
   },
   // training drones

@@ -34,7 +34,11 @@ export function updateChase(dt) {
   const p = viewShip();
   if (!p) { CAM.ok = false; return; }
   if (!p.alive && CAM.ok) return; // nobody to follow: the camera stays where the ship fell
-  if (!CAM.ok) { CAM.a = p.a; CAM.p = p.pitch; CAM.r = p.roll || 0; CAM.ok = true; }
+  if (!CAM.ok) { CAM.a = p.a; CAM.p = p.pitch; CAM.r = p.roll || 0; CAM.ok = true; CAM.flips = p.flips || 0; CAM.ship = p; }
+  if (CAM.ship !== p) { CAM.ship = p; CAM.flips = p.flips || 0; }
+  // the fighter rewrote its attitude past the vertical (see shipPhysics): rewrite the camera's too
+  if ((CAM.flips || 0) > (p.flips || 0)) CAM.flips = p.flips || 0;
+  while ((CAM.flips || 0) < (p.flips || 0)) { CAM.a = wrap(CAM.a + Math.PI); CAM.p = Math.PI - CAM.p; CAM.r += Math.PI; CAM.flips = (CAM.flips || 0) + 1; }
   const k = 1 - Math.exp(-3.5 * dt);
   CAM.a = wrap(CAM.a + wrap(p.a - CAM.a) * k);
   CAM.p += (p.pitch - CAM.p) * k;
@@ -398,7 +402,7 @@ export class View {
         v.group.position.copy(T3(e.x, e.y, e.z));
         v.group.scale.setScalar(big);
         const barrel = e.rollT ? (1 - e.rollT / 0.45) * 6.283 * e.rollDir : 0;
-        orient(v.group, e.a, e.pitch || 0, (e.roll || 0) + (e.bank || 0) * (e === player ? 0.5 : 1) + barrel);
+        orient(v.group, e.a, e.pitch || 0, (e.roll || 0) + (e.bank || 0) + barrel);
         for (const gl of v.glows) gl.scale.set(1, 1, 0.4 + (e.th || 0) * 2.2);
       } else if (e.kind === 'cap') {
         let v = this.caps.get(e);

@@ -33,7 +33,7 @@ También funciona tal cual en GitHub Pages. El sonido y la música arrancan con 
 | **[2] Duelo 1 vs 1** | Tu caza contra un as enemigo (eliges cuál) al mejor de tres rondas. El as tiene un 15 % más de casco; en difícil apunta como un as. |
 | **[3] Batalla 5 vs 5** | Tu escuadrón contra el del otro bando. Si caes, Enter para pilotar a un compañero vivo. |
 | **[4] Misiones** | Cinco misiones, con textos y objetivos según tu bando. |
-| **[5] Opciones** | Volumen, música, motores, sonido, eje de cabeceo, pilotar con ratón (y su eje), campo de visión, CRT, mapa del panel y pantalla completa. |
+| **[5] Opciones** | Volumen, música, motores, sonido, eje de cabeceo, pilotar con ratón (mira o palanca, sensibilidad y eje), campo de visión, CRT, mapa del panel y pantalla completa. |
 
 ### Misiones
 
@@ -50,7 +50,7 @@ También funciona tal cual en GitHub Pages. El sonido y la música arrancan con 
 | Tecla | Acción |
 |---|---|
 | ↑ / ↓ | Subir / bajar el morro (por defecto como un joystick; se invierte en Opciones). Se pueden hacer rizos completos |
-| ← / → | Girar: la nave se ladea un poco hacia el giro |
+| ← / → | Girar: la nave se ladea hacia el giro, con un balanceo de alas al entrar y salir |
 | A / D | Voltear la nave sobre su eje, sin límite: al soltar se asienta derecha o boca abajo, en la más cercana |
 | Q / E | Tonel de esquiva a izquierda o derecha (gasta energía; durante el giro los láseres no te tocan) |
 | W / S | Acelerar / frenar (sin tocar nada, velocidad de crucero) |
@@ -62,9 +62,83 @@ También funciona tal cual en GitHub Pages. El sonido y la música arrancan con 
 | Z · N | Campo de visión · sonido |
 | P o Esc | Pausa: continuar, reiniciar, opciones, hangar, menú |
 | Enter | Pilotar a un compañero cuando caes |
-| Ratón (opcional) | Con **Pilotar con ratón** en Opciones: la distancia del puntero al centro de la vista mueve el morro, como una palanca; clic izquierdo láser, clic derecho torpedo. Se combina con el teclado |
+| Ratón | Con **Pilotar con ratón** (activado por defecto): modo **Mira** o **Palanca**, con sensibilidad ajustable. Clic izquierdo láser, clic derecho torpedo. Ver [Ratón](#ratón) |
 
 Las teclas de dirección entran de forma progresiva: un toque corto es una corrección fina y mantenerlas lleva al giro completo; la respuesta es suave cerca del centro para apuntar con precisión.
+
+## Vuelo y mandos
+
+Cómo se comporta la nave, qué hace cada mando y cómo se llama cada cosa en la jerga del vuelo y de los simuladores.
+
+### Ejes y actitud
+
+La orientación de la nave (su **actitud**) se describe con tres ángulos:
+
+| Eje | Nombre | Qué es | Mando |
+|---|---|---|---|
+| Vertical | **Guiñada** (*yaw*) / rumbo | Hacia dónde apunta el morro en horizontal | ← / → |
+| Transversal | **Cabeceo** (*pitch*) | Morro arriba o abajo | ↑ / ↓ |
+| Longitudinal | **Alabeo** (*roll*) | Giro sobre el eje de la nave | A / D |
+
+El vuelo es libre en los tres ejes: se puede hacer un rizo completo, volar boca abajo y voltear la nave sin límite. Pasada la vertical (medio rizo), la simulación reescribe la actitud de forma equivalente: rumbo +180°, cabeceo reflejado y alabeo +180°. Así el rumbo siempre apunta hacia donde va el morro, y el radar, el mapa, los cañones y la formación no se invierten. Es la forma habitual de evitar el problema de los ángulos de Euler cerca de la vertical (*gimbal lock*).
+
+El modelo de vuelo es **arcade**, no física de alas:
+- La nave va hacia donde apunta el morro, con algo de derrape en las curvas.
+- Subir cuesta velocidad y picar la da.
+- Los virajes cerrados frenan.
+- Sin tocar nada vuelve a la **velocidad de crucero**; W y S aceleran y frenan, y Mayúsculas es el **turbo**.
+
+### Mandos de velocidad angular
+
+Las flechas no fijan un ángulo: piden una **velocidad de giro**. En inglés es un mando *rate command*: mientras mantienes la tecla la nave sigue girando, y al soltarla deja de girar. Tres cosas suavizan la respuesta:
+
+- **Entrada progresiva** (*rampa*): un toque es una corrección fina y mantener la tecla lleva al giro máximo.
+- **Curva de respuesta** (*expo*): suave cerca del centro, para apuntar con precisión, y fuerte en los extremos.
+- **Inercia**: el morro entra y sale de los giros con suavidad, no de golpe.
+
+Además, sin mando y cerca del nivel, la nave se nivela sola despacio (**autonivelado**).
+
+### Alabeo en el viraje y balanceo de alas
+
+Al girar con ← / → (o con el ratón), la nave **se ladea hacia el giro**, como un avión en un **viraje coordinado** (*banked turn*). La inclinación depende de lo fuerte que gires y puede pasar de los 60°.
+
+El ladeo va sobre un **muelle subamortiguado**: al entrar y salir del giro las alas se pasan un poco y vuelven, el **balanceo de alas** (*wing wobble*). Es solo visual y no cambia hacia dónde apunta la nave. El ladeo se calcula con el giro tal como lo ve el piloto, así que también es correcto boca abajo.
+
+### Maniobras
+
+| Maniobra | Cómo | Qué es |
+|---|---|---|
+| **Rizo** (*loop*) | Mantener ↑ o ↓ | Una vuelta completa en vertical |
+| **Immelmann** | Medio rizo hacia arriba y voltear con A / D | Invertir el rumbo ganando altura |
+| **Split-S** | Voltear boca abajo con A / D y medio rizo hacia abajo | Invertir el rumbo perdiendo altura |
+| **Alabeo libre** (*roll*) | A / D | Voltear la nave sobre su eje. Al soltar se asienta derecha o boca abajo, en la más cercana; boca abajo se queda así hasta que la voltees |
+| **Tonel de esquiva** (*barrel roll* / *jink*) | Q / E | Un giro rápido con desplazamiento lateral. Gasta energía y durante el giro los láseres no te tocan |
+
+### Armas y apuntado
+
+- **Cañones orientables** (*gimbaled guns*): los láseres pueden desviarse unos ±13° de la línea del morro.
+- **Apuntado automático**: con un blanco dentro de ese cono, los cañones disparan solos a su **punto de anticipación** (*lead*), donde estará el blanco cuando llegue el disparo. La mira se pone roja: ENFOCADO.
+- **Convergencia**: todos los cañones apuntan al mismo punto, a la distancia del blanco.
+- **Blocaje** (*lock-on*): los torpedos y misiles persiguen al blanco blocado.
+
+### Ratón
+
+Con **Pilotar con ratón** activado (lo está por defecto), al hacer clic en el juego el puntero queda capturado (*pointer lock*), así que el ratón nunca choca con el borde de la pantalla. Se suelta al pausar o con Esc. Clic izquierdo dispara el láser y clic derecho el torpedo. El teclado se puede usar a la vez.
+
+Hay dos modos, que se eligen en **Opciones → Modo del ratón**:
+
+| Modo | En la jerga | Cómo funciona |
+|---|---|---|
+| **Mira** (por defecto) | Apuntado con ratón (*mouse aim*), o "instructor virtual" en algunos simuladores | El ratón mueve una **mira fija en el espacio**, y la nave gira sola hasta poner el morro sobre ella y se para ahí. Los láseres van hacia la mira: dentro del cono de los cañones disparan justo a ella y fuera, lo más cerca que pueden mientras la nave termina de girar. La mira no se aleja más de unos 34° del morro, para que no se salga de la pantalla. Una línea tenue une el morro con la mira. Si giras con las flechas, mandan ellas y la mira acompaña al morro |
+| **Palanca** | **Palanca virtual** (*virtual joystick*), con mando de velocidad angular como las flechas | El ratón empuja una palanca que **se queda donde la dejas**: desplazado a la derecha, la nave sigue girando a la derecha hasta que lo devuelves al centro, y cuanto más lejos, más rápido gira. Tiene una pequeña **zona muerta** (*dead zone*) en el centro para dejarla quieta con facilidad. En pantalla se ven el tope (círculo grande), el centro y la posición de la palanca. Los láseres van hacia el morro, con el apuntado automático |
+
+**Sensibilidad** (Opciones → Sensibilidad ratón, de 10 a 100; por defecto 50): la escala es exponencial y cada 25 puntos la sensibilidad se duplica o se divide entre dos (75 = ×2, 100 = ×4, 25 = ×½, 10 ≈ ×0,3). En modo Mira cambia cuánto se mueve la mira por centímetro de ratón; en modo Palanca, cuánto hay que mover el ratón para llevarla al tope (unos 250 píxeles a sensibilidad 50).
+
+**Ratón arriba** elige si subir el ratón levanta o baja el morro (eje normal o invertido) y vale para los dos modos.
+
+### Choques
+
+Un choque destruye la nave: explota al chocar contra otro caza (explotan los dos), un asteroide (que se rompe), una nave capital o un transporte, el suelo sólido (Estrella de la Muerte, superficie de Hoth) o las paredes de la zanja. Un roce suave, de menos de 10 m/s, solo la hace rebotar, así que se puede volar a ras del suelo o por la zanja. En **entrenamiento**, que es sin muerte, chocar daña y rebota.
 
 ## Bandos y cazas
 

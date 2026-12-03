@@ -1,4 +1,4 @@
-# Alas Libres: Frontera (free-xwing)
+# FREE-XWING
 
 Combate espacial en 3D con el mundo y las reglas de xwing (bandos, cazas, misiones, entrenamiento, panel de mando) y el control por teclado de [free-wing](../free-wing). Pilotas un caza de la **Coalición Libre** o del **Dominio de Kaar** en el espacio, sobre la superficie de una fortaleza orbital o entre las nubes de un gigante gaseoso. Todos los bandos, cazas, naves y lugares son originales de este juego.
 

@@ -4,7 +4,7 @@
 export const C = {
   WIDTH: 960,
   HEIGHT: 600,
-  TITLE: "ALAS LIBRES: FRONTERA",
+  TITLE: "FREE-XWING",
 
   // Camera
   FOV: 50, // degrees across the window's shorter side

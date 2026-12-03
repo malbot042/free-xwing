@@ -69,9 +69,9 @@ export class Menus {
   }
   drawMenu() {
     shade(0.2);
-    text('ALAS LIBRES', UW / 2, 18, '#000', 6, 'center', null);
-    text('ALAS LIBRES', UW / 2 - 1, 16, '#ffd23a', 6, 'center', '#a05a10');
-    text('FRONTERA · COALICIÓN CONTRA DOMINIO', UW / 2, 62, '#9fb0d0', 1.1, 'center');
+    text('FREE-XWING', UW / 2, 18, '#000', 6, 'center', null);
+    text('FREE-XWING', UW / 2 - 1, 16, '#ffd23a', 6, 'center', '#a05a10');
+    text('COALICIÓN CONTRA DOMINIO', UW / 2, 62, '#9fb0d0', 1.1, 'center');
     for (let i = 0; i < 5; i++) {
       const y = 82 + i * 17, sel = i === G.menuSel, m = i < 4 ? MODES[i] : { name: 'OPCIONES', desc: 'SONIDO, MÚSICA, CAMPO DE VISIÓN, CRT Y CONTROLES' };
       box(UW / 2 - 110, y - 3, 220, 15, sel ? SEL : 'rgba(2,6,18,0.7)', sel ? '#ffd23a' : LINE);

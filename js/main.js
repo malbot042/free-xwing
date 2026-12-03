@@ -182,6 +182,10 @@ class Game {
     if (id !== this.previewId) {
       if (this.previewModel) this.preview.remove(this.previewModel.group);
       this.previewModel = buildCraft(id);
+      const box = new THREE.Box3().setFromObject(this.previewModel.group);
+      const size = box.getSize(new THREE.Vector3());
+      const fit = 18 / Math.max(size.x, size.y, size.z, 1);
+      this.previewModel.group.scale.setScalar(fit);
       this.preview.add(this.previewModel.group);
       this.previewId = id;
     }

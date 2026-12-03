@@ -30,6 +30,32 @@ function bar(x, y, w, h, f, col, bg = '#0c1428') { ctx.fillStyle = bg; ctx.fillR
 function shade(a, hole) { ctx.beginPath(); ctx.rect(-2000, -2000, UW + 4000, UH + 4000); if (hole) ctx.rect(...hole); ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.fill('evenodd'); }
 const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.round(t) % 60).padStart(2, '0');
 
+// --- faction crests: the Rebel starbird and the Imperial cog ---
+function rebelLogo(x, y, r, col = '#ff6a3a') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(r / 10, r / 10);
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 3.2 : 7.4, px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-2.1, 1.8); ctx.quadraticCurveTo(-8.2, 0.8, -10, -3.4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(2.1, 1.8); ctx.quadraticCurveTo(8.2, 0.8, 10, -3.4); ctx.stroke();
+  ctx.restore();
+}
+function empireLogo(x, y, r, col = '#8ab4ff') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(r / 10, r / 10);
+  ctx.fillStyle = col;
+  for (let i = 0; i < 8; i++) { ctx.save(); ctx.rotate(i * Math.PI / 4); ctx.fillRect(-1.55, -10.2, 3.1, 3.6); ctx.restore(); }
+  ctx.beginPath(); ctx.arc(0, 0, 8, 0, 6.283); ctx.arc(0, 0, 4.1, 0, 6.283, true); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.lineCap = 'butt';
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 4.1, Math.sin(a) * 4.1); ctx.lineTo(Math.cos(a) * 7.9, Math.sin(a) * 7.9); ctx.stroke(); }
+  ctx.restore();
+}
+const factionLogo = (fac, x, y, r, col) => (fac === 'lib' ? rebelLogo : empireLogo)(x, y, r, col);
+
 const CONTROLS = () => [
   [SETTINGS.invertPitch ? '↓ / ↑' : '↑ / ↓', 'SUBIR / BAJAR (RIZOS)'], ['← / →', 'GIRAR'],
   ['A / D', 'VOLTEAR LA NAVE'], ['Q / E', 'TONEL (ESQUIVA)'],
@@ -72,7 +98,10 @@ export class Menus {
     shade(0.2);
     text('FREE-XWING', UW / 2, 18, '#000', 6, 'center', null);
     text('FREE-XWING', UW / 2 - 1, 16, '#ffd23a', 6, 'center', '#a05a10');
-    text('COALICIÓN CONTRA DOMINIO', UW / 2, 62, '#9fb0d0', 1.1, 'center');
+    // the two sides, each with its crest
+    rebelLogo(58, 68, 9, FAC.lib.col); text('ALIANZA / REBELDES', 70, 62, FAC.lib.ui, 0.85);
+    empireLogo(UW - 58, 68, 9, FAC.dom.col); text('IMPERIO / NUEVO ORDEN', UW - 70, 62, FAC.dom.ui, 0.85, 'right');
+    text('VS', UW / 2, 62, '#9fb0d0', 1.2, 'center');
     for (let i = 0; i < 5; i++) {
       const y = 82 + i * 17, sel = i === G.menuSel, m = i < 4 ? MODES[i] : { name: 'OPCIONES', desc: 'SONIDO, MÚSICA, CAMPO DE VISIÓN, CRT Y CONTROLES' };
       box(UW / 2 - 110, y - 3, 220, 15, sel ? SEL : 'rgba(2,6,18,0.7)', sel ? '#ffd23a' : LINE);
@@ -132,7 +161,9 @@ export class Menus {
       const y = 32 + i * 20, sel = i === G.hgRow, [lab, val] = names[r];
       box(8, y - 4, 224, 17, sel ? SEL : 'rgba(2,6,18,0.75)', sel ? '#ffd23a' : LINE);
       if (r === 'go') { text(val, 120, y + 1, sel ? '#7dff3a' : '#c8d0e0', 1.1, 'center'); return; }
-      text(lab, 14, y + 1, '#8a9ab0'); text('<', 74, y + 1, sel ? '#ffd23a' : '#4a5a70');
+      text(lab, 14, y + 1, '#8a9ab0');
+      if (r === 'fac') factionLogo(G.fac, 56, y + 8, 5.4, F.col);
+      text('<', 74, y + 1, sel ? '#ffd23a' : '#4a5a70');
       text(val, 152, y + 1, sel ? '#ffffff' : '#c8d0e0', 1, 'center', '#000', 136); text('>', 222, y + 1, sel ? '#ffd23a' : '#4a5a70');
     });
     // fighter card: the 3D model turns in the square on the left (drawn by the game)

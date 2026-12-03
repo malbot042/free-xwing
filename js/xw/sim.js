@@ -38,7 +38,7 @@ let ents = [], shots = [], torps = [], parts = [], fx = [], pickups = [], gates 
 let player = null;
 const diff = () => DIFFS[G.diffI];
 const scene = () => SCENES[G.sceneI] || SCENES[0];
-// suelo de la capa de combate (y la trinchera de la Ciudadela, 100 m más honda)
+// suelo de la capa de combate (y la zanja de la Estrella de la Muerte, 100 m más honda)
 const TRENCH_W = 60, TRENCH_D = 100;
 const floorBase = () => scene().floor != null ? scene().floor : -(ZMAX + 90);
 const floorAt = (x, y) => floorBase() - (scene().trench && Math.abs(y) < TRENCH_W ? TRENCH_D : 0);
@@ -60,7 +60,7 @@ function rockDensityAt(cx, cy) {
   let d = fbm(cx * 0.32 + 50, cy * 0.32 + 50, G.seed % 97);
   let n = d > 0.6 ? (d - 0.6) * 70 : (hash(cx * 7 + G.seed, cy * 13) < 0.12 ? 1 : 0);
   // campo forzado por la misión (recuperación)
-  n *= scene().rocks;   // el escenario: más rocas en el Sistema Ícaro, ninguna en la atmósfera
+  n *= scene().rocks;   // el escenario: más rocas en el Sistema Hoth, ninguna en la atmósfera
   if (G.field) { const dx = (cx + 0.5) * CELL - G.field.x, dy = (cy + 0.5) * CELL - G.field.y; if (Math.hypot(dx, dy) < G.field.r) n = Math.max(n, 9); }
   // zonas despejadas (bases, salida)
   for (const c of G.clear || []) if (Math.hypot((cx + 0.5) * CELL - c.x, (cy + 0.5) * CELL - c.y) < c.r + CELL * 0.7) n = 0;
@@ -253,7 +253,7 @@ function shipPhysics(s, dt) {
   const fl = floorAt(s.x, s.y);
   if (s.z < fl) {
     s.z = fl;
-    // suelo sólido (Ciudadela, superficie de Ícaro): rozarlo daña y la nave rebota hacia arriba
+    // suelo sólido (Estrella de la Muerte, superficie de Hoth): rozarlo daña y la nave rebota hacia arriba
     if (scene().solid && s.vz < -25 && !drone) {
       damage(s, -s.vz * 0.12, s.x, s.y, null); spark(s.x, s.y, scene().ground === 'snow' ? '#ffffff' : '#ffd080', 10, 140, s.z);
       if (s === player) { SFX.small(0.8); G.shake = Math.max(G.shake, 4); }
@@ -1054,8 +1054,8 @@ const MISSION_IMPL = {
       makePlayer(0, 0, 0); wingmen(4, 0, 0, 0, G.fac === 'lib' ? ['albatros', 'martillo', 'lanza', 'lanza'] : ['mazo', 'mazo', 'espina', 'aguijon']);
       for (const w of alive(0)) if (w !== player && BOMBERS[G.fac].includes(w.id)) w.ai.role = 'bomber';
       this.caps = [];
-      if (G.fac === 'lib') { const c = spawnCap('cruiser', 1, 'dom', 3600, 0, Math.PI, { name: 'ACORAZADO DEL DOMINIO' }); c.speed = 6; c.launch = { t: 15, every: 25 }; this.caps.push(c); }
-      else { const c = spawnCap('frigate', 1, 'lib', 3600, -150, Math.PI * 0.9, { name: 'FRAGATA DE LA COALICIÓN' }); c.speed = 10; c.launch = { t: 15, every: 28 }; this.caps.push(c); this.caps.push(spawnCap('corvette', 1, 'lib', 3500, 350, Math.PI * 0.9, { name: 'CORBETA DE LA COALICIÓN' })); }
+      if (G.fac === 'lib') { const c = spawnCap('cruiser', 1, 'dom', 3600, 0, Math.PI, { name: 'DESTRUCTOR ESTELAR IMPERIAL' }); c.speed = 6; c.launch = { t: 15, every: 25 }; this.caps.push(c); }
+      else { const c = spawnCap('frigate', 1, 'lib', 3600, -150, Math.PI * 0.9, { name: 'FRAGATA DE LA ALIANZA' }); c.speed = 10; c.launch = { t: 15, every: 28 }; this.caps.push(c); this.caps.push(spawnCap('corvette', 1, 'lib', 3500, 350, Math.PI * 0.9, { name: 'CORBETA DE LA ALIANZA' })); }
       enemyGroup(Math.round(3 * diff().n), 3000, 0, Math.PI, FIGHTERS[EF()], { home: this.caps[0] });
       radio('CONTROL', G.fac === 'lib' ? 'LOS GENERADORES ESTAN EN LA TORRE. TORPEDOS A LAS CUPULAS.' : 'EL GENERADOR ESTA EN EL MASTIL. BOMBAS EN CUANTO CAIGA.', '#ffd23a');
     },
@@ -1074,7 +1074,7 @@ const MISSION_IMPL = {
   defense: {
     setup() {
       G.rockMul = 0.6; G.clear = [{ x: 0, y: 0, r: 900 }];
-      this.base = spawnCap('station', 0, G.fac, 0, 0, 0, { name: G.fac === 'lib' ? 'BASE DE LA COALICIÓN' : 'PUESTO DEL DOMINIO' });
+      this.base = spawnCap('station', 0, G.fac, 0, 0, 0, { name: G.fac === 'lib' ? 'BASE DE LA ALIANZA' : 'PUESTO IMPERIAL' });
       makePlayer(0, -320, 0); wingmen(3, 0, -320, 0);
       for (const w of alive(0)) if (w.ai) w.ai.guard = this.base;
       this.wT = 8; this.wave = 0; this.len = 180;

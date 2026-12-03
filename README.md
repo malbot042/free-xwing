@@ -1,6 +1,6 @@
 # FREE-XWING
 
-Combate espacial en 3D con el mundo y las reglas de xwing (bandos, cazas, misiones, entrenamiento, panel de mando) y el control por teclado de [free-wing](../free-wing). Pilotas un caza de la **Coalición Libre** o del **Dominio de Kaar** en el espacio, sobre la superficie de una fortaleza orbital o entre las nubes de un gigante gaseoso. Todos los bandos, cazas, naves y lugares son originales de este juego.
+Combate espacial en 3D con el mundo y las reglas de xwing (bandos, cazas, misiones, entrenamiento, panel de mando) y el control por teclado de [free-wing](../free-wing). Pilotas un caza de la **Alianza Rebelde** o del **Imperio Galáctico** en el espacio, sobre la superficie de una fortaleza orbital o entre las nubes de un gigante gaseoso. Las facciones, los cazas y sus siluetas son los del juego original: X-Wing, A-Wing, Y-Wing y B-Wing contra TIE/LN, TIE Interceptor, TIE Bomber y TIE Advanced.
 
 **Juega en el navegador:** https://malbot042.github.io/free-xwing/
 
@@ -41,7 +41,7 @@ También funciona tal cual en GitHub Pages. El sonido y la música arrancan con 
 |---|---|
 | **Patrulla** | Eliminar tres oleadas de cazas con tu escuadrón. |
 | **Escolta** | Proteger tres transportes hasta el punto de salto: al menos dos deben llegar. |
-| **Asalto** | Destruir los generadores de escudo de una nave capital y después su casco (un acorazado del Dominio, o una fragata y una corbeta de la Coalición). |
+| **Asalto** | Destruir los generadores de escudo de una nave capital y después su casco (un destructor estelar imperial, o una fragata y una corbeta de la Alianza). |
 | **Defensa** | Resistir 3 minutos de ataques de bombarderos sobre tu estación. |
 | **Recuperación** | Recoger cinco contenedores de datos en un campo de asteroides y volver al punto de salto. |
 
@@ -68,32 +68,32 @@ Las teclas de dirección entran de forma progresiva: un toque corto es una corre
 
 ## Bandos y cazas
 
-| Coalición Libre | | Dominio de Kaar | |
+| Alianza / Rebeldes | | Imperio / Nuevo Orden | |
 |---|---|---|---|
-| **Lanza** | Caza polivalente: 4 cañones, escudos y torpedos | **Espina** | Caza de línea: ágil, sin escudos |
-| **Vencejo** | Interceptor, el más rápido de la Coalición | **Aguijón** | Interceptor con cuatro cañones, el más rápido del Dominio |
-| **Albatros** | Cazabombardero lento y duro, con artillero de cola automático | **Mazo** | Bombardero en ala volante, con bombas de plasma |
-| **Martillo** | Caza de asalto blindado, con mucha potencia de fuego | **Cuchilla** | Caza de élite con escudos |
+| **X-WING** | Caza polivalente: 4 cañones, escudos y torpedos de fotones | **TIE/LN** | Caza de línea: ágil, sin escudos |
+| **A-WING** | Interceptor, el más rápido de la Alianza | **TIE INTERCEPTOR** | Interceptor con cuatro cañones, el más rápido del Imperio |
+| **Y-WING** | Cazabombardero lento y duro, con artillero de cola automático | **TIE BOMBER** | Bombardero con doble casco y bombas de fotones |
+| **B-WING** | Caza de asalto blindado, con mucha potencia de fuego | **TIE ADVANCED** | Caza de élite con escudos |
 
-Los cazas de la Coalición tienen escudos; los del Dominio no, pero giran mejor y aguantan más. Las armas secundarias (torpedos de plasma, misiles de impacto, bombas de plasma) se recargan solas.
+Los cazas de la Alianza tienen escudos; los del Imperio no, pero giran mejor y aguantan más. Las armas secundarias (torpedos de fotones, misiles de conmoción, bombas de fotones) se recargan solas. El menú y el hangar identifican cada bando con su nombre completo y su emblema: el ave estelar rebelde y el engranaje imperial.
 
 ## Escenarios
 
 | Escenario | Qué hay |
 |---|---|
 | Espacio profundo | Nebulosas, estrellas lejanas y asteroides dispersos |
-| Gigante de Vael | Un gigante gaseoso naranja con anillos y su luna selvática |
-| Kharim | Un planeta desértico debajo y su luna roja |
-| Sistema Ícaro | El planeta helado y un campo de asteroides muy denso |
-| Ondra | La luna forestal y su gigante gaseoso azul |
-| Ciudadela | A ras de una fortaleza orbital: paneles, torres y una trinchera por la que se puede volar (paredes y suelo sólidos) |
-| Atmósfera de Vael | Cielo anaranjado y un mar de nubes sin fondo |
-| Ícaro (superficie) | Llanuras heladas con rocas y nieve |
+| Yavin | El gigante gaseoso naranja con anillos y su cuarta luna selvática |
+| Tatooine | El planeta desértico debajo y su luna roja |
+| Sistema Hoth | El planeta helado y un campo de asteroides muy denso |
+| Endor | La luna forestal y su gigante gaseoso azul |
+| Estrella de la Muerte | A ras de la estación: paneles, torres y la zanja por la que se puede volar (paredes y suelo sólidos) |
+| Bespin (atmósfera) | Cielo anaranjado y un mar de nubes sin fondo |
+| Hoth (superficie) | Llanuras heladas con rocas y nieve |
 
 | | |
 |---|---|
-| ![Asalto a un acorazado](docs/screenshots/asalto.jpg) | ![Dentro de la trinchera de la Ciudadela](docs/screenshots/trinchera.jpg) |
-| ![Entrenamiento: anillos y dianas](docs/screenshots/entrenamiento.jpg) | ![Atmósfera de Vael](docs/screenshots/nubes.jpg) |
+| ![Asalto a un destructor estelar](docs/screenshots/asalto.jpg) | ![Dentro de la zanja de la Estrella de la Muerte](docs/screenshots/trinchera.jpg) |
+| ![Entrenamiento: anillos y dianas](docs/screenshots/entrenamiento.jpg) | ![Atmósfera de Bespin](docs/screenshots/nubes.jpg) |
 
 ## Panel de mando
 

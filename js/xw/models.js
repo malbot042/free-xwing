@@ -1,7 +1,7 @@
 // 3D models of the fighters, training drones, capital ships and asteroids, built from primitives.
 // Fighters face three.js -Z (forward), +X is right and +Y up; 1 unit = 1 m.
-// La Coalición: light hulls with orange trim and warm engines. El Dominio: dark hulls, red trim,
-// forward-swept wings and blue engines.
+// The Rebel Alliance: light hulls with orange trim and warm engines. The Empire: dark hulls,
+// red trim, wing panels and blue engines. Shapes follow the originals from xwing.
 import * as THREE from 'three';
 import { glowMat, mat } from '../models.js';
 import { FAC } from './data.js';
@@ -19,6 +19,11 @@ function plate(points, t = 0.3) {
   return new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, t / 2, 0);
 }
 const mirror = (pts) => pts.map(([x, z]) => [-x, z]).reverse();
+/** A flat plate from [z back, y up] points, `t` thick, facing sideways (±X). */
+function vplate(points, t = 0.3) {
+  const shape = new THREE.Shape(points.map(([z, y]) => new THREE.Vector2(z, y)));
+  return new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(-t / 2, 0, 0);
+}
 /** A vertical fin: a quad from root (z0..z1 at y 0) to tip (z2..z3 at height h). */
 function fin(material, z0, z1, z2, z3, h) {
   const g = new THREE.BufferGeometry();
@@ -37,111 +42,135 @@ function engine(g, glows, x, y, z, r, len, darkMat, glowCol) {
 const cannon = (g, m, x, y, z, len = 4, r = 0.14) => g.add(mesh(tube(r, r * 1.3, len, 6), m, x, y, z));
 
 const BUILD = {
+  // X-Wing: long fuselage, four S-foils opened in X, four wingtip cannons.
   lanza(g, M, glows) {
-    g.add(mesh(tube(0.5, 1.2, 11), M.hull, 0, 0, 0));
-    g.add(mesh(new THREE.ConeGeometry(0.5, 2.4, 8).rotateX(-Math.PI / 2), M.hull, 0, 0, -6.7));
-    g.add(mesh(new THREE.SphereGeometry(0.7, 10, 8).scale(0.9, 0.7, 2), M.canopy, 0, 0.7, -2.4));
-    for (const s of [-1, 1]) {
-      const w = [[1, -0.5], [9.6, 1.0], [9.6, 2.6], [1, 3.6]].map(([x, z]) => [s * x, z]);
-      g.add(mesh(plate(s < 0 ? w.reverse() : w, 0.28), M.hull, 0, -0.1, 0));
-      g.add(mesh(new THREE.BoxGeometry(0.7, 0.06, 1.4), M.trim, s * 7.6, 0.05, 1.8));
-      cannon(g, M.dark, s * 10, -0.1, -0.6, 6.5);
-      cannon(g, M.dark, s * 4.5, -0.45, -1.4, 4.5, 0.12);
-      engine(g, glows, s * 2.1, 0.25, 4.4, 0.75, 3.8, M.dark, M.glow);
-    }
-    g.add(fin(M.hull, 2.2, 5.6, 4.8, 6.0, 2.4).translateY(0.6));
-  },
-  vencejo(g, M, glows) {
-    g.add(mesh(plate([[0, -7.5], [7, 3.6], [0, 2.4], [-7, 3.6]], 0.9), M.hull, 0, 0, 0));
-    g.add(mesh(plate([[0, -6.5], [2.2, -1], [-2.2, -1]], 0.95), M.trim, 0, 0.02, 0));
-    g.add(mesh(new THREE.SphereGeometry(0.8, 10, 8).scale(1, 0.7, 1.8), M.canopy, 0, 0.6, -1.2));
-    for (const s of [-1, 1]) {
-      cannon(g, M.dark, s * 7, 0, 1.0, 4.4, 0.13);
-      g.add(fin(M.hull, 1.6, 3.6, 2.8, 3.8, 1.3).translateX(s * 6.2));
-    }
-    engine(g, glows, 0, 0.1, 3.2, 1.1, 2.2, M.dark, M.glow);
-  },
-  albatros(g, M, glows) {
-    g.add(mesh(tube(0.55, 1.0, 15), M.hull, 0, 0, -0.5));
-    g.add(mesh(new THREE.ConeGeometry(0.55, 2.2, 8).rotateX(-Math.PI / 2), M.hull, 0, 0, -9.1));
-    g.add(mesh(new THREE.SphereGeometry(0.75, 10, 8).scale(0.9, 0.7, 1.8), M.canopy, 0, 0.6, -5.6));
-    for (const s of [-1, 1]) {
-      g.add(mesh(new THREE.BoxGeometry(4.4, 0.3, 2.2), M.hull, s * 2.6, 0, 2));
-      engine(g, glows, s * 5, 0, 1.2, 1.15, 9, M.dark, M.glow);
-      g.add(mesh(new THREE.BoxGeometry(0.4, 0.4, 4), M.trim, s * 5, 1.2, -1));
-      cannon(g, M.dark, s * 1.5, -0.4, -8.6, 3.4, 0.12);
-    }
-    // dorsal turret
-    g.add(mesh(new THREE.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.dark, 0, 0.8, 1.5));
-    for (const s of [-1, 1]) cannon(g, M.dark, s * 0.3, 1.3, 2.6, 2.4, 0.09);
-  },
-  martillo(g, M, glows) {
-    g.add(mesh(new THREE.BoxGeometry(3, 2.2, 12), M.hull, 0, 0, 0));
-    g.add(mesh(new THREE.ConeGeometry(1.6, 3, 4).rotateX(-Math.PI / 2).rotateZ(Math.PI / 4), M.hull, 0, 0, -7.5));
-    g.add(mesh(new THREE.SphereGeometry(0.8, 10, 8).scale(1, 0.7, 1.7), M.canopy, 0, 1.2, -3.2));
-    for (const s of [-1, 1]) {
+    g.add(mesh(new THREE.BoxGeometry(1.5, 1.2, 8.4), M.hull, 0, 0, 0.6));
+    g.add(mesh(new THREE.ConeGeometry(0.82, 3.6, 6).rotateX(-Math.PI / 2), M.hull, 0, 0, -5.7));
+    g.add(mesh(new THREE.BoxGeometry(1.9, 0.42, 2.8), M.hull, 0, -0.55, -3.2));
+    g.add(mesh(new THREE.SphereGeometry(0.78, 10, 8).scale(0.9, 0.72, 1.8), M.canopy, 0, 0.75, -1.7));
+    g.add(mesh(new THREE.CylinderGeometry(0.5, 0.5, 1.3, 10), M.trim, 0, 0.82, 1.7));
+    g.add(mesh(new THREE.SphereGeometry(0.5, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.dark, 0, 1.45, 1.7));
+    for (const s of [-1, 1]) for (const up of [-1, 1]) {
       const wing = new THREE.Group();
-      const w = [[0, -1.5], [10.5, 0.4], [10.5, 3.2], [0, 4.5]].map(([x, z]) => [s * x, z]);
-      wing.add(mesh(plate(s < 0 ? w.reverse() : w, 0.4), M.hull));
-      wing.add(mesh(new THREE.BoxGeometry(1.4, 0.08, 2.2), M.trim, s * 7.5, 0.22, 1.6));
-      cannon(wing, M.dark, s * 11.4, 0, -0.6, 5.5, 0.18);
-      wing.position.set(s * 1.4, -0.2, 0);
-      wing.rotation.z = s * 0.16; // drooping wings
+      const w = [[1.2, -0.7], [9.8, 0.7], [9.8, 2.4], [1.2, 3.5]].map(([x, z]) => [s * x, z]);
+      wing.add(mesh(plate(s < 0 ? w.reverse() : w, 0.22), M.hull));
+      wing.add(mesh(new THREE.BoxGeometry(0.55, 0.08, 1.5), M.trim, s * 7.7, 0.05, 1.9));
+      cannon(wing, M.dark, s * 10.1, 0, -0.5, 6.4, 0.14);
+      wing.position.set(0, up * 0.95, 0);
+      wing.rotation.z = s * up * 0.2; // S-foils: upper and lower wings on each side
       g.add(wing);
-      engine(g, glows, s * 1.0, 0.2, 6.6, 0.85, 2.6, M.dark, M.glow);
     }
-    cannon(g, M.dark, 0, -1.3, -6.5, 4.5, 0.18);
+    for (const s of [-1, 1]) for (const up of [-1, 1]) engine(g, glows, s * 2.25, up * 1.25, 4.3, 0.7, 3.4, M.dark, M.glow);
   },
+  // A-Wing: flat arrowhead, two big engines, tall fins and wingtip cannons.
+  vencejo(g, M, glows) {
+    g.add(mesh(plate([[0, -11], [4.4, -3.5], [5.4, 5], [-5.4, 5], [-4.4, -3.5]], 1.0), M.hull));
+    g.add(mesh(new THREE.BoxGeometry(2.6, 0.7, 7.6), M.hull, 0, 0.6, 0.2));
+    g.add(mesh(new THREE.SphereGeometry(0.72, 10, 8).scale(1, 0.72, 1.7), M.canopy, 0, 1.05, -3.4));
+    g.add(mesh(new THREE.BoxGeometry(1.1, 0.25, 1.6), M.trim, 0, 1.0, 2.3));
+    for (const s of [-1, 1]) {
+      g.add(mesh(tube(0.9, 1.15, 5.2, 10), M.hull, s * 4.3, 0, 3.0));
+      engine(g, glows, s * 4.3, 0, 5.4, 0.85, 1.8, M.dark, M.glow);
+      g.add(fin(M.hull, 1.4, 4.2, 2.8, 4.6, 2.8).translateX(s * 4.9));
+      cannon(g, M.dark, s * 5.4, 0.1, -3.0, 5.2, 0.15);
+    }
+  },
+  // Y-Wing: central fuselage, two long engine nacelles, crossbar and dorsal turret.
+  albatros(g, M, glows) {
+    g.add(mesh(tube(0.52, 0.9, 13.5), M.hull, 0, 0, 0.2));
+    g.add(mesh(new THREE.ConeGeometry(0.55, 2.6, 8).rotateX(-Math.PI / 2), M.hull, 0, 0, -7.5));
+    g.add(mesh(new THREE.SphereGeometry(0.82, 10, 8).scale(0.95, 0.7, 1.8), M.canopy, 0, 0.62, -4.0));
+    g.add(mesh(new THREE.BoxGeometry(15.4, 0.55, 1.5), M.hull, 0, 0, 1.7));
+    g.add(mesh(new THREE.BoxGeometry(0.8, 0.8, 4.4), M.trim, 0, 0.35, -5.0));
+    for (const s of [-1, 1]) {
+      g.add(mesh(tube(0.72, 0.95, 14.5), M.hull, s * 7.4, 0, 0));
+      g.add(mesh(new THREE.ConeGeometry(0.72, 2.2, 8).rotateX(-Math.PI / 2), M.hull, s * 7.4, 0, -8.3));
+      g.add(mesh(new THREE.BoxGeometry(0.55, 0.4, 3.4), M.trim, s * 7.4, 0.55, -2.2));
+      engine(g, glows, s * 7.4, 0, 7.4, 0.8, 1.6, M.dark, M.glow);
+      cannon(g, M.dark, s * 2.0, -0.2, -6.4, 4.0, 0.12);
+    }
+    // dorsal ion cannon turret
+    g.add(mesh(new THREE.SphereGeometry(1.0, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.dark, 0, 0.75, 2.4));
+    g.add(mesh(new THREE.CylinderGeometry(0.5, 0.65, 0.8, 8), M.hull, 0, 1.2, 2.4));
+    for (const s of [-1, 1]) cannon(g, M.dark, s * 0.35, 1.55, 3.5, 3.0, 0.1);
+  },
+  // B-Wing: one long blade wing, cockpit pod at the top and engine at the bottom.
+  martillo(g, M, glows) {
+    g.add(mesh(vplate([[5.4, -9], [5.4, 8], [-1, 9.2], [-6.2, 7], [-6.2, -8], [-1, -10]], 0.7), M.hull));
+    for (const y of [-6, 0, 6]) g.add(mesh(new THREE.BoxGeometry(0.82, 0.55, 6.2), M.trim, 0, y, -0.6));
+    const pod = new THREE.Group();
+    pod.add(mesh(tube(0.75, 1.15, 8.4, 8), M.hull, 0, 0, 0.4));
+    pod.add(mesh(new THREE.ConeGeometry(0.75, 2.8, 8).rotateX(-Math.PI / 2), M.hull, 0, 0, -4.2));
+    pod.add(mesh(new THREE.SphereGeometry(1.0, 10, 8).scale(0.95, 0.72, 1.7), M.canopy, 0, 0.92, -1.4));
+    pod.add(mesh(new THREE.BoxGeometry(1.6, 0.5, 2.0), M.trim, 0, -0.85, 1.4));
+    pod.position.set(0, 8.8, -1.2);
+    g.add(pod);
+    g.add(mesh(tube(0.9, 1.05, 4.5, 8), M.hull, 0, -8.4, 0.2));
+    engine(g, glows, 0, -8.4, 2.2, 1.15, 2.6, M.dark, M.glow);
+    for (const y of [-6.4, 0, 6.4]) cannon(g, M.dark, 0, y, -6.0, 5.5, y === 0 ? 0.16 : 0.13);
+  },
+  // TIE/LN: ball cockpit and two hexagonal wing panels.
   espina(g, M, glows) {
-    g.add(mesh(new THREE.BoxGeometry(2.4, 1.6, 7), M.hull, 0, 0, 0.5));
-    g.add(mesh(new THREE.ConeGeometry(1.25, 3.2, 4).rotateX(-Math.PI / 2).rotateZ(Math.PI / 4), M.hull, 0, 0, -4.6));
-    g.add(mesh(new THREE.SphereGeometry(0.65, 10, 8).scale(1, 0.7, 1.6), M.canopy, 0, 0.8, -2.2));
+    g.add(mesh(new THREE.SphereGeometry(2.5, 14, 10), M.hull, 0, 0, 0));
+    const win = mesh(new THREE.CircleGeometry(1.25, 12), M.canopy, 0, 0.1, -2.38);
+    win.rotation.y = Math.PI;
+    g.add(win);
+    const hex = [[-5.3, -6.2], [2.2, -6.2], [5.2, 0], [2.2, 6.2], [-5.3, 6.2], [-7.1, 0]];
     for (const s of [-1, 1]) {
-      const w = [[1.1, 1.6], [7.6, -1.6], [7.6, 0], [1.1, 4]].map(([x, z]) => [s * x, z]);
-      g.add(mesh(plate(s < 0 ? w.reverse() : w, 0.25), M.hull, 0, 0, 0));
-      g.add(mesh(new THREE.BoxGeometry(0.5, 0.06, 1.2), M.trim, s * 6.4, 0.15, -0.6));
-      g.add(mesh(plate([[s * 1.1, -3.6], [s * 3, -3.2], [s * 3, -2.6], [s * 1.1, -2.4]].sort(() => 0), 0.15), M.dark, 0, 0.2, 0));
-      cannon(g, M.dark, s * 1.5, -0.5, -4.6, 3, 0.12);
+      g.add(mesh(new THREE.BoxGeometry(4.6, 0.55, 0.55), M.dark, s * 3.0, 0, 0));
+      g.add(mesh(vplate(hex, 0.42), M.dark, s * 6.2, 0, 0));
+      g.add(mesh(vplate(hex.map(([z, y]) => [z * 0.78, y * 0.78]), 0.5), M.trim, s * 6.2, 0, 0));
     }
-    engine(g, glows, 0, 0, 4.4, 0.9, 1.4, M.dark, M.glow);
+    engine(g, glows, 0, 0, 2.2, 1.6, 1.2, M.dark, M.glow);
   },
+  // TIE Interceptor: dagger wing panels pointing forward and four cannons.
   aguijon(g, M, glows) {
-    g.add(mesh(tube(0.45, 1.0, 10), M.hull, 0, 0, 0));
-    g.add(mesh(new THREE.ConeGeometry(0.45, 3, 6).rotateX(-Math.PI / 2), M.hull, 0, 0, -6.5));
-    g.add(mesh(new THREE.SphereGeometry(0.6, 10, 8).scale(1, 0.7, 1.7), M.canopy, 0, 0.65, -2.6));
+    g.add(mesh(new THREE.SphereGeometry(2.3, 14, 10), M.hull, 0, 0, 0));
+    const win = mesh(new THREE.CircleGeometry(1.1, 12), M.canopy, 0, 0.1, -2.18);
+    win.rotation.y = Math.PI;
+    g.add(win);
+    const dagger = [[4.6, 7.2], [-2.4, 6.6], [-6.8, 4.6], [-4.6, 0], [-6.8, -4.6], [-2.4, -6.6], [4.6, -7.2], [4.0, 0]];
     for (const s of [-1, 1]) {
-      const w = [[0.9, 2.4], [7.4, -0.8], [7.4, 0.5], [0.9, 4.2]].map(([x, z]) => [s * x, z]);
-      g.add(mesh(plate(s < 0 ? w.reverse() : w, 0.22), M.hull, 0, 0, 0));
-      cannon(g, M.dark, s * 7.5, 0, -2.2, 4.6, 0.12);
-      cannon(g, M.dark, s * 1.5, -0.4, -5.4, 3.2, 0.1);
-      g.add(mesh(new THREE.BoxGeometry(0.4, 0.06, 2.6), M.trim, s * 4.2, 0.13, 1.6));
+      g.add(mesh(new THREE.BoxGeometry(4.2, 0.5, 0.5), M.dark, s * 2.9, 0, 0));
+      g.add(mesh(vplate(dagger, 0.4), M.dark, s * 6.0, 0, 0));
+      g.add(mesh(vplate(dagger.map(([z, y]) => [z * 0.8, y * 0.8]), 0.48), M.trim, s * 6.0, 0, 0));
+      cannon(g, M.dark, s * 6.0, 4.4, -6.2, 3.6, 0.11);
+      cannon(g, M.dark, s * 6.0, -4.4, -6.2, 3.6, 0.11);
     }
-    g.add(fin(M.trim, 3, 5, 4.6, 5.4, 1.8).translateY(0.5));
-    engine(g, glows, 0, 0, 5.6, 0.8, 1.6, M.dark, M.glow);
+    engine(g, glows, 0, 0, 2.0, 1.5, 1.2, M.dark, M.glow);
   },
+  // TIE Bomber: ball cockpit plus a second bomb pod, with heavier curved panels.
   mazo(g, M, glows) {
-    g.add(mesh(plate([[0, -7.5], [12, 4.8], [9, 5.4], [0, 3], [-9, 5.4], [-12, 4.8]], 1.0), M.hull, 0, 0, 0));
-    g.add(mesh(new THREE.BoxGeometry(3.2, 1.6, 8), M.dark, 0, -0.9, 0.5)); // bomb bay
-    g.add(mesh(new THREE.SphereGeometry(0.8, 10, 8).scale(1, 0.6, 1.6), M.canopy, 0, 0.7, -3));
+    g.add(mesh(new THREE.SphereGeometry(2.3, 14, 10), M.hull, 0, 0, -1.6));
+    const win = mesh(new THREE.CircleGeometry(1.1, 12), M.canopy, 0, 0.1, -3.78);
+    win.rotation.y = Math.PI;
+    g.add(win);
+    g.add(mesh(tube(1.9, 2.1, 6.2, 12), M.hull, 0, -1.5, 3.0));
+    g.add(mesh(new THREE.ConeGeometry(1.9, 2.0, 12).rotateX(-Math.PI / 2), M.hull, 0, -1.5, -1.1));
+    const wing = [[-4.8, -7.5], [3.6, -7.8], [5.8, -4], [5.8, 4], [3.6, 7.8], [-4.8, 7.5], [-6.5, 0]];
     for (const s of [-1, 1]) {
-      g.add(mesh(plate([[s * 4, -0.4], [s * 10.6, 4.2], [s * 9.6, 4.4], [s * 3.6, 0.8]].sort(() => 0), 1.05), M.trim, 0, 0.01, 0));
-      engine(g, glows, s * 2.2, 0, 3.4, 0.8, 1.8, M.dark, M.glow);
-      cannon(g, M.dark, s * 2, -0.3, -5, 3.4, 0.13);
+      g.add(mesh(new THREE.BoxGeometry(4.8, 0.6, 0.7), M.dark, s * 3.1, 0, 0));
+      g.add(mesh(vplate(wing, 0.5), M.dark, s * 6.2, 0, 0));
+      g.add(mesh(vplate(wing.map(([z, y]) => [z * 0.8, y * 0.8]), 0.55), M.trim, s * 6.2, 0, 0));
+      cannon(g, M.dark, s * 2.2, -0.6, -5.6, 3.2, 0.12);
     }
+    engine(g, glows, 0, -1.5, 6.2, 1.3, 1.4, M.dark, M.glow);
   },
+  // TIE Advanced: ball cockpit, twin cannons and bent wing panels.
   cuchilla(g, M, glows) {
-    g.add(mesh(tube(0.4, 1.1, 10), M.hull, 0, 0, 0.5));
-    g.add(mesh(new THREE.ConeGeometry(0.4, 3.4, 6).rotateX(-Math.PI / 2), M.hull, 0, 0, -6.2));
-    g.add(mesh(new THREE.SphereGeometry(0.65, 10, 8).scale(1, 0.7, 1.8), M.canopy, 0, 0.7, -2.6));
+    g.add(mesh(new THREE.SphereGeometry(2.4, 14, 10), M.hull, 0, 0, 0));
+    const win = mesh(new THREE.CircleGeometry(1.2, 12), M.canopy, 0, 0.1, -2.28);
+    win.rotation.y = Math.PI;
+    g.add(win);
+    g.add(mesh(new THREE.BoxGeometry(2.6, 1.3, 2.6), M.dark, 0, 0, 1.9));
+    const wing = [[5.2, -7.4], [0.5, -7.6], [-5.2, -5.6], [-7.0, -1.5], [-5.0, 0], [-7.0, 1.5], [-5.2, 5.6], [0.5, 7.6], [5.2, 7.4], [4.2, 0]];
     for (const s of [-1, 1]) {
-      const w = [[1, 2], [8.4, -1.2], [8.4, 0.4], [1, 4.6]].map(([x, z]) => [s * x, z]);
-      g.add(mesh(plate(s < 0 ? w.reverse() : w, 0.25), M.hull, 0, 0, 0));
-      const c = [[0.6, -4.2], [2.8, -3.4], [2.8, -2.9], [0.6, -2.8]].map(([x, z]) => [s * x, z]);
-      g.add(mesh(plate(s < 0 ? c.reverse() : c, 0.15), M.trim, 0, 0.1, 0));
-      g.add(fin(M.hull, 3, 5.4, 4.6, 5.8, 2.2).translateX(s * 1.1).rotateZ(-s * 0.3));
-      cannon(g, M.dark, s * 2, -0.5, -4.4, 3.4, 0.12);
-      engine(g, glows, s * 0.9, 0, 5.8, 0.62, 1.6, M.dark, M.glow);
+      g.add(mesh(new THREE.BoxGeometry(4.2, 0.52, 0.52), M.dark, s * 2.9, 0, 0));
+      g.add(mesh(vplate(wing, 0.42), M.dark, s * 6.1, 0, 0));
+      g.add(mesh(vplate(wing.map(([z, y]) => [z * 0.78, y * 0.78]), 0.5), M.trim, s * 6.1, 0, 0));
+      cannon(g, M.dark, s * 1.3, -0.2, -4.6, 3.8, 0.12);
     }
+    engine(g, glows, 0, 0, 2.6, 1.3, 1.2, M.dark, M.glow);
   },
   drone(g, M) {
     g.add(mesh(new THREE.OctahedronGeometry(3.6, 0), mat([150, 150, 156])));

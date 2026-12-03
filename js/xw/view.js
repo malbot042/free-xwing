@@ -8,7 +8,7 @@ import { glowMat, mat } from '../models.js';
 import { Sky } from '../sky.js';
 import { FAC, ROSTER, SCENES } from './data.js';
 import { buildCapital, buildCraft, rockGeometry } from './models.js';
-import { G, capH, floorBase, scene, sim, viewShip } from './sim.js';
+import { G, capH, floorAt, floorBase, scene, sim, viewShip } from './sim.js';
 import { clamp, hash, mulberry, pick, rand, wrap } from './util.js';
 
 export const CK = { fovs: [0.95, 1.3, 1.65, 2.0], big: 1.6, back: 62, up: 15 };
@@ -30,9 +30,66 @@ const T3 = (x, y, z) => new THREE.Vector3(x, z, y);
 
 // --- chase camera (xwing's, closer to the ship) ---
 
+// --- alternative views: ahead of the ship (front) and of the radar contact (target) ---
+
+/** The fighter the radar is pointing at: the locked target, or the nearest enemy. */
+function viewTarget(p) {
+  if (p.target && p.target.alive) return p.target;
+  let best = null, bd = 1e9;
+  for (const e of sim.ents) {
+    if (!e.alive || e === p || e.side === p.side) continue;
+    const d = Math.hypot(e.x - p.x, e.y - p.y);
+    if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+
+/** Camera in front of the fighter, looking back at it. */
+function frontView(p) {
+  const ca = Math.cos(p.a), sa = Math.sin(p.a), cp = Math.cos(p.pitch || 0), sp = Math.sin(p.pitch || 0);
+  const r = (p.roll || 0) + (p.bank || 0), cr = Math.cos(r), sr = Math.sin(r);
+  const fx = ca * cp, fy = sa * cp, fz = sp;
+  const u0x = -ca * sp, u0y = -sa * sp, u0z = cp, r0x = -sa, r0y = ca;
+  const ux = u0x * cr + r0x * sr, uy = u0y * cr + r0y * sr, uz = u0z * cr;
+  const D = 55, H = 10;
+  CAM.x = p.x + fx * D + ux * H;
+  CAM.y = p.y + fy * D + uy * H;
+  CAM.z = p.z + fz * D + uz * H;
+  CAM.z = Math.max(CAM.z, floorAt(CAM.x, CAM.y) + 10);
+  CAM.a = wrap(p.a + Math.PI);
+  CAM.p = CAM.vp = -(p.pitch || 0);
+  CAM.r = -r;
+  CAM.ok = true;
+}
+
+/** Camera beyond the radar contact, looking back at it (and at your fighter behind it). */
+function targetView(p) {
+  const t = viewTarget(p);
+  if (!t) return false;
+  const tx = t.x, ty = t.y, tz = t.kind === 'cap' ? 8 : (t.z || 0);
+  const ang = Math.atan2(p.y - ty, p.x - tx); // target → player
+  const R = Math.max(70, (t.t ? t.t.r : t.R || 24) * 7);
+  CAM.x = tx - Math.cos(ang) * R;
+  CAM.y = ty - Math.sin(ang) * R;
+  CAM.z = tz + R * 0.35;
+  CAM.z = Math.max(CAM.z, floorAt(CAM.x, CAM.y) + 12);
+  const dx = tx - CAM.x, dy = ty - CAM.y, dz = tz - CAM.z;
+  const yaw2d = Math.atan2(dx, CAM.y - ty);
+  CAM.a = wrap(yaw2d - Math.PI / 2);
+  CAM.p = CAM.vp = Math.atan2(dz, Math.hypot(dx, dy));
+  CAM.r = 0;
+  CAM.ok = true;
+  return true;
+}
+
 export function updateChase(dt) {
   const p = viewShip();
   if (!p) { CAM.ok = false; return; }
+  if (p.alive && G.camMode === 'front') { frontView(p); return; }
+  if (p.alive && G.camMode === 'target') {
+    if (targetView(p)) return;
+    G.camMode = 'chase'; CAM.ok = false;
+  }
   if (!p.alive && CAM.ok) return; // nobody to follow: the camera stays where the ship fell
   if (!CAM.ok) { CAM.a = p.a; CAM.p = p.pitch; CAM.r = p.roll || 0; CAM.ok = true; CAM.flips = p.flips || 0; CAM.ship = p; }
   if (CAM.ship !== p) { CAM.ship = p; CAM.flips = p.flips || 0; }
@@ -58,7 +115,8 @@ export function applyCamera(cam, width, fovI, shake = 0) {
   cam.z = -CAM.y;
   cam.yaw = Math.atan2(Math.cos(CAM.a), -Math.sin(CAM.a));
   cam.pitch = CAM.vp;
-  cam.roll = CAM.r + (p && p.alive ? p.bank || 0 : 0) * 0.2;
+  const chase = !G.camMode || G.camMode === 'chase';
+  cam.roll = CAM.r + (chase && p && p.alive ? (p.bank || 0) * 0.2 : 0);
   const fov = CK.fovs[clamp(fovI | 0, 0, CK.fovs.length - 1)];
   cam.focal = cam.baseFocal = width / 2 / Math.tan(fov / 2);
   cam.prepare();
@@ -401,7 +459,8 @@ export class View {
         const big = e === player ? 1 : CK.big;
         v.group.position.copy(T3(e.x, e.y, e.z));
         v.group.scale.setScalar(big);
-        const barrel = e.rollT ? (1 - e.rollT / 0.45) * 6.283 * e.rollDir : 0;
+        const ease = (p) => p * p * (3 - 2 * p);
+        const barrel = e.rollT ? ease(1 - e.rollT / 0.8) * 6.283 * e.rollDir : 0;
         orient(v.group, e.a, e.pitch || 0, (e.roll || 0) + (e.bank || 0) + barrel);
         for (const gl of v.glows) gl.scale.set(1, 1, 0.4 + (e.th || 0) * 2.2);
       } else if (e.kind === 'cap') {

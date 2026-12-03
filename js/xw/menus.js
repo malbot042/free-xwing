@@ -57,13 +57,13 @@ function empireLogo(x, y, r, col = '#8ab4ff') {
 const factionLogo = (fac, x, y, r, col) => (fac === 'lib' ? rebelLogo : empireLogo)(x, y, r, col);
 
 const CONTROLS = () => [
-  [SETTINGS.invertPitch ? '↓ / ↑' : '↑ / ↓', 'SUBIR / BAJAR (RIZOS)'], ['← / →', 'GIRAR'],
-  ['A / D', 'VOLTEAR LA NAVE'], ['Q / E', 'TONEL (ESQUIVA)'],
-  ['W / S', 'ACELERAR / FRENAR'], ['ESPACIO', 'LÁSER'],
+  [SETTINGS.invertPitch ? '↓ / ↑' : '↑ / ↓', 'SUBIR / BAJAR (RIZOS)'], ['← / →', 'GIRAR, SIN TONEL'],
+  ['A / D', 'GIRA SOBRE EL EJE, SIN VIRAR'], ['Q / E', 'TONEL DE ESQUIVA SUAVE'],
+  ['W / S', 'ACELERAR / FRENAR (MANTIENE)'], ['ESPACIO', 'LÁSER'],
   ['M / F', 'TORPEDO'], ['MAYÚS', 'TURBO'],
   ['R TAB Y', 'BLANCO: MORRO · SIG. · ATACA'], ['1 2 3', 'ESCUADRA: ATACAR · CUBRIR · LIBRE'],
   ['Z · N', 'VISIÓN · SONIDO'], ['P / ESC', 'PAUSA'],
-  ['RATÓN', 'APUNTA Y LA NAVE LE SIGUE · CLIC LÁSER/TORPEDO'], ['', ''],
+  ['RATÓN', 'APUNTA Y LA NAVE LE SIGUE · CLIC LÁSER/TORPEDO'], ['C / V', 'VISTA OBJETIVO / FRONTAL'],
 ];
 function controlsBox(y) {
   box(30, y, UW - 60, 92);
@@ -235,6 +235,7 @@ export class Menus {
     return [
       ['volume', 'VOLUMEN', s.volume], ['music', 'MÚSICA', s.music], ['engine', 'MOTORES', s.engine],
       ['sound', 'SONIDO', AU.on ? 'SÍ' : 'NO (N)'], ['invertPitch', 'MORRO ARRIBA CON', s.climbKey.toUpperCase()], ['keySens', 'SENSIBILIDAD TECLADO', s.keySens],
+      ['autoLevel', 'ESTABILIZAR AL SOLTAR', yes(s.autoLevel)],
       ['mouse', 'PILOTAR CON RATÓN', yes(s.mouse)], ['mouseStick', 'MODO DEL RATÓN', s.mouseStick ? 'PALANCA' : 'MIRA'], ['mouseSens', 'SENSIBILIDAD RATÓN', s.mouseSens],
       ['mouseInvert', 'RATÓN ARRIBA', s.mouseInvert ? 'BAJA EL MORRO' : 'SUBE EL MORRO'],
       ['fovI', 'CAMPO DE VISIÓN', Math.round(CK.fovs[s.fovI] * 57.3) + ' GRADOS'], ['crt', 'EFECTO CRT', yes(s.crt)],
@@ -268,8 +269,8 @@ export class Menus {
     shade(G.optFrom === 'pause' ? 0.7 : 0.4);
     text('OPCIONES', UW / 2, 8, '#ffd23a', 3, 'center');
     this.optRows().forEach(([name, lab, v], i) => {
-      const y = 31 + i * 15, sel = i === G.optSel, bx = UW / 2 - 150, bw = 300;
-      box(bx, y - 4, bw, 14, sel ? SEL : 'rgba(2,6,18,0.8)', sel ? '#ffd23a' : LINE);
+      const y = 31 + i * 14, sel = i === G.optSel, bx = UW / 2 - 150, bw = 300;
+      box(bx, y - 3.5, bw, 13, sel ? SEL : 'rgba(2,6,18,0.8)', sel ? '#ffd23a' : LINE);
       if (name === 'back') { text(v, UW / 2, y + 1, sel ? '#7dff3a' : '#c8d0e0', 1.1, 'center'); return; }
       text(lab, bx + 8, y + 1, '#8a9ab0');
       text('<', UW / 2 - 14, y + 1, sel ? '#ffd23a' : '#4a5a70'); text('>', bx + bw - 10, y + 1, sel ? '#ffd23a' : '#4a5a70');

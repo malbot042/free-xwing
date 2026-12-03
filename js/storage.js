@@ -40,6 +40,7 @@ export class Settings {
     this.mouse = true; // steer with the mouse too
     this.mouseInvert = false; // mouse up dives
     this.keySens = 50; // 10..100: arrow keys sensitivity (50 = normal, 100 turns like the mouse in xwing)
+    this.autoLevel = true; // releasing the keys levels the ship automatically
     this.mouseSens = 50; // 10..100: mouse sensitivity (50 = normal; every 25 doubles or halves it)
     this.mouseStick = false; // false: the mouse moves a sight the fighter follows; true: it is a stick that stays where you push it
     // Hangar choices

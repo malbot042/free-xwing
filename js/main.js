@@ -66,6 +66,7 @@ class Game {
     INPUT.mouse.stick = s.mouseStick;
     INPUT.mouse.sens = 2 ** ((s.mouseSens - 50) / 25);
     INPUT.keySens = 2 ** ((s.keySens - 50) / 58);   // 0.62x at 10, 1.82x at 100
+    INPUT.autoLevel = s.autoLevel;
     HUDOPTS.mini = s.instruments;
     if (name === 'fullscreen') {
       const full = Boolean(document.fullscreenElement);
@@ -90,6 +91,7 @@ class Game {
   backdrop() {
     this.view.reset();
     engineOff();
+    G.camMode = 'chase';
     CAM.ok = true;
     CAM.x = 0; CAM.y = 0; CAM.z = scene().floor != null ? scene().floor + 260 : 0;
     CAM.p = 0; CAM.r = 0; CAM.vp = 0.04;
@@ -115,6 +117,12 @@ class Game {
       case 'result': m.keyResult(k); break;
       case 'play':
         if (k === 'escape' || k === 'p') { G.state = 'pause'; G.pauseSel = 0; engineOff(); }
+        else if (k === 'c' || k === 'v') {
+          const mode = k === 'c' ? 'target' : 'front';
+          G.camMode = G.camMode === mode ? 'chase' : mode;
+          CAM.ok = false;
+          this.toast(G.camMode === 'target' ? 'VISTA OBJETIVO' : G.camMode === 'front' ? 'VISTA FRONTAL' : 'VISTA DE PERSEGUICIÓN');
+        }
         else if (k === 'z') { SETTINGS.fovI = (SETTINGS.fovI + 1) % CK.fovs.length; SETTINGS.save(); this.toast('CAMPO DE VISIÓN ' + Math.round(CK.fovs[SETTINGS.fovI] * 57.3) + ' GRADOS'); }
         else if (k === 'n') { toggleMute(); this.toast(AU.on ? 'SONIDO ACTIVADO' : 'SONIDO DESACTIVADO'); }
         break;

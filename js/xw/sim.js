@@ -26,7 +26,7 @@ export function setChase(f) { updateChase = f; }
 
 const SAVE = store.get('prefs', {});
 const G = {
-  state: 'menu', t: 0, frame: 0, shake: 0, hurt: 0, inten: 0,
+  state: 'menu', t: 0, frame: 0, shake: 0, hurt: 0, inten: 0, camMode: 'chase',
   modeI: SAVE.modeI | 0, fac: SAVE.fac === 'dom' ? 'dom' : 'lib', shipI: SAVE.shipI | 0, rivalI: SAVE.rivalI | 0, missionI: SAVE.missionI | 0, diffI: SAVE.diffI == null ? 1 : SAVE.diffI, sceneI: SAVE.sceneI | 0, trainN: clamp(SAVE.trainN | 0 || 1, 1, 3),
   menuSel: SAVE.modeI | 0, hgRow: 0, pauseSel: 0,
   cam: { x: 0, y: 0 }, msgs: [], seed: 1,
@@ -142,7 +142,7 @@ function spawnShip(id, side, x, y, a = 0, o = {}) {
     kind: 'ship', sid: SID++, t, id, side, fac: t.fac, x, y, vx: Math.cos(a) * t.spd * 0.62, vy: Math.sin(a) * t.spd * 0.62, a, z: o.z != null ? o.z : rand(-40, 40), vz: 0, pitch: 0,
     hull: t.hull, shield: t.shield, energy: 100, torps: t.nt, cd: rand(0, 0.3), tcd: 0, gi: 0, turretCd: 0,
     target: null, lock: 0, locked: false, hitT: -9, flash: 0, shFlash: 0, kills: 0, alive: true, th: 0, boost: false,
-    in: { aim: a, th: 0, st: 0, roll: 0, spd: null, pitch: null, tz: null, boost: false, fire: false, torp: false }, v: t.spd * 0.62, bank: 0, rollT: 0,
+    in: { aim: a, th: 0, st: 0, roll: 0, spd: null, pitch: null, tz: null, boost: false, fire: false, torp: false }, v: t.spd * 0.62, bank: 0, rollT: 0, thr: 0.46,
     ai: o.ai === false ? null : { st: 'pursue', t: 0, rt: rand(0, 1), jink: 0, off: rand(-1, 1), order: o.order || 'free', role: o.role || 'fighter' },
     name: o.name || t.name, ...o.extra,
   };
@@ -173,7 +173,7 @@ function aimPoint(t, from) {
 
 // ---------- vuelo ----------
 // vuelo arcade, tipo avión: la nave siempre avanza hacia donde mira el morro,
-// sin deriva espacial. W acelera, S frena (sin marcha atrás), A/D hacen un tonel
+// sin deriva espacial. W acelera, S frena (sin marcha atrás), Q/E hacen un tonel
 // lateral para esquivar y el giro es más cerrado cuanto más despacio vas
 function shipPhysics(s, dt) {
   const t = s.t, I = s.in, drone = t.id === 'drone';
@@ -185,17 +185,14 @@ function shipPhysics(s, dt) {
   // La capa de combate tiene techo y suelo blandos que enderezan la nave
   if (!drone && I.prate != null) {
     // mando por velocidad de cabeceo (jugador en vista trasera): permite rizos y vuelo invertido
-    // alabeo: A/D voltean la nave sobre su eje; al soltar vuelve sola a la posición normal
-    if (I.rollIn) s.rr = approach(s.rr || 0, I.rollIn * 2.8, 7 * dt);
-    else {
-      // «derecha» depende del cabeceo: tras medio rizo (cabeceo ~180) lo derecho es un alabeo de 180.
-      // Cerca de lo derecho se endereza sola; boca abajo sigue así hasta que voltees con A/D
-      const base = Math.cos(s.pitch) >= 0 ? 0 : Math.PI, r0 = s.roll || 0, lv = base + Math.round((r0 - base) / 6.283) * 6.283, d = r0 - lv - (I.bankT || 0);
-      // upside down settles neatly at 180 degrees too: released, the fighter rolls to whichever is
-      // nearer, upright or inverted, so a flip with A/D always ends level
-      const inv = lv + Math.PI * (r0 >= lv ? 1 : -1), di = r0 - inv - (I.bankT || 0);
-      s.rr = approach(s.rr || 0, clamp((Math.abs(d) <= Math.abs(di) ? -d : -di) * 3, -2.6, 2.6), 10 * dt);
-    }
+    // alabeo: A/D giran la nave sobre su eje sin virar; al soltar, si el auto-nivelado está activo,
+    // las alas vuelven solas a la horizontal
+    if (I.rollIn) s.rr = approach(s.rr || 0, I.rollIn * 2.8 * (INPUT.keySens || 1), 7 * dt);
+    else if (INPUT.autoLevel !== false && !I.prate && !I.yrate) {
+      // vuelve a la horizontal: se alinea con el múltiplo de 360° más cercano
+      const r0 = s.roll || 0, lv = Math.round(r0 / 6.283) * 6.283, d = r0 - lv - (I.bankT || 0);
+      s.rr = approach(s.rr || 0, clamp(-d * 3, -2.6, 2.6), 10 * dt);
+    } else s.rr = approach(s.rr || 0, 0, 8 * dt);
     s.roll = (s.roll || 0) + s.rr * dt;
     // la palanca manda velocidades de cabeceo y giro respecto a la nave; con alabeo se reparten
     const r = s.roll, q = I.prate * t.turn * 0.55, w = (I.yrate || 0) * t.turn * 0.6, cr = Math.cos(r), sr = Math.sin(r);
@@ -203,7 +200,7 @@ function shipPhysics(s, dt) {
     s.pv = approach(s.pv || 0, q * cr - w * sr, t.turn * 1.6 * dt);
     s.avT = (q * sr + w * cr) / cps;
     // sin mando y cerca del nivel, la nave se nivela sola despacio, planeando
-    if (!I.prate && !I.yrate && !I.rollIn && Math.cos(s.pitch) * Math.cos(s.roll) > 0.5) { const lv = Math.round(s.pitch / Math.PI) * Math.PI, d = s.pitch - lv; if (Math.abs(d) < 0.6) s.pv = approach(s.pv, -d * 1.1, 1.2 * dt); }
+    if (INPUT.autoLevel !== false && !I.prate && !I.yrate && !I.rollIn) { const lv = Math.round(s.pitch / 6.283) * 6.283, d = s.pitch - lv; s.pv = approach(s.pv, -d * 1.1, 1.2 * dt); }
     s.pitch += s.pv * dt;
     // keep the attitude canonical: past the vertical (half a loop) the same attitude is written as
     // heading + 180, pitch mirrored and rolled 180 (upside down), so the heading always points where
@@ -227,13 +224,19 @@ function shipPhysics(s, dt) {
   const cruise = t.spd * 0.62, vmin = drone ? 0 : t.spd * 0.3, vmax = t.spd * (boosting ? 1.6 : 1);
   let tgt = I.spd != null ? clamp(I.spd, vmin, vmax) : drone ? Math.max(0, I.th) * t.spd : I.th > 0 ? lerp(cruise, vmax, I.th) : lerp(cruise, vmin, -I.th);
   if (boosting) tgt = vmax;
+  // el jugador tiene mando de motor: W/S suben y bajan la potencia y al soltar se mantiene
+  if (s === player && I.prate != null && !drone) {
+    s.thr = clamp((s.thr == null ? 0.46 : s.thr) + I.th * 0.5 * dt, 0, 1);
+    tgt = lerp(vmin, t.spd, s.thr);
+    if (boosting) tgt = vmax;
+  }
   // gravedad arcade: subir cuesta velocidad y picar la da
   if (!drone) tgt = clamp(tgt - Math.sin(s.pitch) * t.spd * 0.45, vmin, vmax * 1.25);
   // tras un choque la nave pierde la velocidad de verdad
   const real = Math.hypot(s.vx, s.vy); if (real < s.v * 0.6) s.v = real;
   // planeo: al soltar el acelerador la nave conserva la velocidad y vuelve despacio al crucero;
   // acelerar y frenar a fondo es progresivo
-  const coast = !drone && !I.th && !boosting && I.spd == null;
+  const coast = s !== player && !drone && !I.th && !boosting && I.spd == null;
   s.v = approach(s.v, tgt, (coast ? t.acc * 0.18 : tgt > s.v ? t.acc * (boosting ? 1.2 : 0.75) : t.acc * 0.9) * dt);
   // giro: más cerrado a baja velocidad, más abierto con turbo
   const sf = s.v / t.spd, rate = t.turn * (1.35 - 0.45 * clamp(sf, 0, 1.6)) * (boosting ? 0.8 : 1);
@@ -258,10 +261,10 @@ function shipPhysics(s, dt) {
   if (!drone) s.v = Math.max(vmin, s.v - Math.abs(s.av) / t.turn * t.spd * 0.22 * dt);
   // tonel: impulso lateral corto con un instante de invulnerabilidad a los láseres
   s.rollCd = Math.max(0, (s.rollCd || 0) - dt);
-  if (I.roll && !s.rollT && s.rollCd <= 0 && s.energy >= 12 && !drone) { s.rollT = 0.45; s.rollDir = Math.sign(I.roll); s.rollCd = 1.1; s.energy -= 12; if (s === player) SFX.roll(); }
+  if (I.roll && !s.rollT && s.rollCd <= 0 && s.energy >= 12 && !drone) { s.rollT = 0.8; s.rollDir = Math.sign(I.roll); s.rollCd = 1.3; s.energy -= 12; if (s === player) SFX.roll(); }
   I.roll = 0;
   let lat = 0;
-  if (s.rollT) { lat = s.rollDir * t.spd * 1.1 * Math.sin(s.rollT / 0.45 * Math.PI); s.rollT = Math.max(0, s.rollT - dt); }
+  if (s.rollT) { lat = s.rollDir * t.spd * 0.65 * Math.sin(s.rollT / 0.8 * Math.PI); s.rollT = Math.max(0, s.rollT - dt); }
   const ca = Math.cos(s.a), sa = Math.sin(s.a);
   const hv = s.v * Math.cos(s.pitch); s.vz = s.v * Math.sin(s.pitch); s.z += s.vz * dt;
   // techo y fondo de la capa de combate (con margen para acabar un rizo)
@@ -772,7 +775,7 @@ const alive = (side, kind = 'ship') => ents.filter(e => e.alive && e.side === si
 
 function startGame() {
   savePrefs(); resetWorld();
-  G.state = 'play'; G.mode = mode(); G.result = null;
+  G.state = 'play'; G.mode = mode(); G.result = null; G.camMode = 'chase';
   const M = MODES_IMPL[G.mode]; G.impl = M; M.setup();
   G.cam.x = player.x; G.cam.y = player.y;
   G.skyA = player.a;   // los astros del escenario quedan delante al despegar
@@ -780,8 +783,8 @@ function startGame() {
 }
 
 // ---------- control del jugador (teclado, como en free-wing) ----------
-// ↑/↓ cabeceo (rizos completos), ←/→ giro, A/D voltean la nave sobre su eje (boca abajo se queda
-// así), W/S motor, Q/E tonel, Espacio láser, Mayúsculas turbo, M o F torpedo
+// ↑/↓ cabeceo (rizos completos), ←/→ giro, A/D un tonel completo de 360° que acaba nivelado,
+// W/S motor, Q/E tonel de esquiva, Espacio láser, Mayúsculas turbo, M o F torpedo
 function controlPlayer(dt) {
   const p = player, I = p.in;
   I.pitch = null; I.prate = null; I.yrate = null; I.rollIn = 0; p.gunDir = null;
@@ -1017,7 +1020,7 @@ const MODES_IMPL = {
       makePlayer(0, 0, -Math.PI / 2); player.god = true;
       this.armed = false; this.respT = 0; this.course(); this.foes();
       banner('ENTRENAMIENTO', (G.trainN | 0) + (G.trainN > 1 ? ' CAZAS ENEMIGOS' : ' CAZA ENEMIGO') + ' · SIN MUERTE', '#7fe6ff');
-      radio('INSTRUCTOR', 'FLECHAS: MORRO Y GIRO. A/D VOLTEAN. W/S MOTOR.');
+      radio('INSTRUCTOR', 'FLECHAS: MORRO Y GIRO. A/D: GIRA SOBRE EL EJE. W/S MOTOR.');
       setTimeout(() => G.state === 'play' && G.mode === 'train' && radio('INSTRUCTOR', 'PONTE A SU COLA. R FIJA EL BLANCO; MANTENLO DELANTE PARA BLOCAR TORPEDOS.'), 4500);
       setTimeout(() => G.state === 'play' && G.mode === 'train' && radio('INSTRUCTOR', 'O: QUE DISPAREN O NO. T: NUEVOS ENEMIGOS. G: CIRCUITO DE ANILLOS.'), 9500);
     },

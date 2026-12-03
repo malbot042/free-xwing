@@ -33,7 +33,7 @@ También funciona tal cual en GitHub Pages. El sonido y la música arrancan con 
 | **[2] Duelo 1 vs 1** | Tu caza contra un as enemigo (eliges cuál) al mejor de tres rondas. El as tiene un 15 % más de casco; en difícil apunta como un as. |
 | **[3] Batalla 5 vs 5** | Tu escuadrón contra el del otro bando. Si caes, Enter para pilotar a un compañero vivo. |
 | **[4] Misiones** | Cinco misiones, con textos y objetivos según tu bando. |
-| **[5] Opciones** | Volumen, música, motores, sonido, eje de cabeceo, sensibilidad del teclado, pilotar con ratón (mira o palanca, sensibilidad y eje), campo de visión, CRT, mapa del panel y pantalla completa. |
+| **[5] Opciones** | Volumen, música, motores, sonido, eje de cabeceo, sensibilidad del teclado, estabilizar al soltar, pilotar con ratón (mira o palanca, sensibilidad y eje), campo de visión, CRT, mapa del panel y pantalla completa. |
 
 ### Misiones
 
@@ -51,15 +51,16 @@ También funciona tal cual en GitHub Pages. El sonido y la música arrancan con 
 |---|---|
 | ↑ / ↓ | Subir / bajar el morro (por defecto como un joystick; se invierte en Opciones). Se pueden hacer rizos completos |
 | ← / → | Girar: la nave se ladea hacia el giro, con un balanceo de alas al entrar y salir |
-| A / D | Voltear la nave sobre su eje, sin límite: al soltar se asienta derecha o boca abajo, en la más cercana |
-| Q / E | Tonel de esquiva a izquierda o derecha (gasta energía; durante el giro los láseres no te tocan) |
-| W / S | Acelerar / frenar (sin tocar nada, velocidad de crucero) |
+| A / D | Girar el avión sobre su eje (sin virar); al soltar vuelve a nivel si «Estabilizar al soltar» está activo |
+| Q / E | Tonel de esquiva a izquierda o derecha, más amplio y suave (gasta energía; durante el giro los láseres no te tocan) |
+| W / S | Subir / bajar el motor; al soltar se mantiene la velocidad elegida |
 | Espacio (mantener) | Láser. Con un blanco cerca de la línea del morro, los cañones apuntan solos a su punto de anticipación (la mira se pone roja: ENFOCADO) |
 | M o F | Torpedo o misil: con el blanco blocado lo persigue |
 | Mayúsculas | Turbo |
 | R · Tab · Y | Fijar el enemigo más cercano al morro · el siguiente · el que te ataca. Sin blanco, se fija solo el que tengas delante |
 | 1 · 2 · 3 | Órdenes a la escuadra: atacar mi blanco · cubrirme · libre |
 | Z · N | Campo de visión · sonido |
+| C · V | Vista del objetivo del radar · vista frontal del caza (cámara delante, mirando atrás) |
 | P o Esc | Pausa: continuar, reiniciar, opciones, hangar, menú |
 | Enter | Pilotar a un compañero cuando caes |
 | Ratón | Con **Pilotar con ratón** (activado por defecto): modo **Mira** o **Palanca**, con sensibilidad ajustable. Clic izquierdo láser, clic derecho torpedo. Ver [Ratón](#ratón) |
@@ -80,13 +81,13 @@ La orientación de la nave (su **actitud**) se describe con tres ángulos:
 | Transversal | **Cabeceo** (*pitch*) | Morro arriba o abajo | ↑ / ↓ |
 | Longitudinal | **Alabeo** (*roll*) | Giro sobre el eje de la nave | A / D |
 
-El vuelo es libre en los tres ejes: se puede hacer un rizo completo, volar boca abajo y voltear la nave sin límite. Pasada la vertical (medio rizo), la simulación reescribe la actitud de forma equivalente: rumbo +180°, cabeceo reflejado y alabeo +180°. Así el rumbo siempre apunta hacia donde va el morro, y el radar, el mapa, los cañones y la formación no se invierten. Es la forma habitual de evitar el problema de los ángulos de Euler cerca de la vertical (*gimbal lock*).
+El vuelo es libre en los tres ejes: se puede hacer un rizo completo y volar boca abajo. Pasada la vertical (medio rizo), la simulación reescribe la actitud de forma equivalente: rumbo +180°, cabeceo reflejado y alabeo +180°. Así el rumbo siempre apunta hacia donde va el morro, y el radar, el mapa, los cañones y la formación no se invierten. Es la forma habitual de evitar el problema de los ángulos de Euler cerca de la vertical (*gimbal lock*). A / D gira la nave sobre su eje sin cambiar el rumbo; al soltar, si «Estabilizar al soltar» está activo, vuelve sola a la horizontal.
 
 El modelo de vuelo es **arcade**, no física de alas:
 - La nave va hacia donde apunta el morro, con algo de derrape en las curvas.
 - Subir cuesta velocidad y picar la da.
 - Los virajes cerrados frenan.
-- Sin tocar nada vuelve a la **velocidad de crucero**; W y S aceleran y frenan, y Mayúsculas es el **turbo**.
+- W y S suben o bajan la potencia del motor y, al soltar, la nave **mantiene** la velocidad elegida; Mayúsculas es el **turbo**.
 
 ### Mandos de velocidad angular
 
@@ -98,7 +99,7 @@ Las flechas no fijan un ángulo: piden una **velocidad de giro**. En inglés es 
 
 Además, sin mando y cerca del nivel, la nave se nivela sola despacio (**autonivelado**).
 
-**Sensibilidad del teclado** (Opciones → Sensibilidad teclado, de 10 a 100; por defecto 50): multiplica a la vez el giro máximo de las flechas y lo rápido que entra (×0,62 a 10, ×1 a 50, ×1,82 a 100). A 100 se gira tan rápido como con el ratón en xwing. Afecta a ↑ ↓ ← →; el alabeo con A / D no cambia. La tabla de la IA de más abajo está calculada a 50: si la subes, le ganarás el giro con más facilidad.
+**Sensibilidad del teclado** (Opciones → Sensibilidad teclado, de 10 a 100; por defecto 50): multiplica a la vez el giro máximo de las flechas, lo rápido que entra y la velocidad del alabeo con A / D (×0,62 a 10, ×1 a 50, ×1,82 a 100). A 100 se gira tan rápido como con el ratón en xwing. La tabla de la IA de más abajo está calculada a 50: si la subes, le ganarás el giro con más facilidad.
 
 ### Alabeo en el viraje y balanceo de alas
 
@@ -111,9 +112,8 @@ El ladeo va sobre un **muelle subamortiguado**: al entrar y salir del giro las a
 | Maniobra | Cómo | Qué es |
 |---|---|---|
 | **Rizo** (*loop*) | Mantener ↑ o ↓ | Una vuelta completa en vertical |
-| **Immelmann** | Medio rizo hacia arriba y voltear con A / D | Invertir el rumbo ganando altura |
-| **Split-S** | Voltear boca abajo con A / D y medio rizo hacia abajo | Invertir el rumbo perdiendo altura |
-| **Alabeo libre** (*roll*) | A / D | Voltear la nave sobre su eje. Al soltar se asienta derecha o boca abajo, en la más cercana; boca abajo se queda así hasta que la voltees |
+| **Medio rizo** | Mantener ↑ o ↓ media vuelta | Quedar boca abajo, o volver a nivel completando el rizo |
+| **Alabeo axial** | Mantener A / D | Girar sobre el eje sin virar; al soltar vuelve a nivel si «Estabilizar al soltar» está activo |
 | **Tonel de esquiva** (*barrel roll* / *jink*) | Q / E | Un giro rápido con desplazamiento lateral. Gasta energía y durante el giro los láseres no te tocan |
 
 ### Armas y apuntado

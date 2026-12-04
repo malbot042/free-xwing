@@ -43,6 +43,7 @@ export class Settings {
     this.autoLevel = true; // releasing the keys levels the ship automatically
     this.mouseSens = 50; // 10..100: mouse sensitivity (50 = normal; every 25 doubles or halves it)
     this.mouseStick = false; // false: the mouse moves a sight the fighter follows; true: it is a stick that stays where you push it
+    this.helmetHud = 'off'; // H: helmet visor HUD: off, green, red, yellow, white
     // Hangar choices
     this.mode = 1; // index into MODES
     this.faction = "lib";
@@ -67,6 +68,9 @@ export class Settings {
     s.music = clamp(s.music, 0, 100);
     s.keySens = clamp(Math.round(s.keySens / 10) * 10, 10, 100);
     s.mouseSens = clamp(Math.round(s.mouseSens / 10) * 10, 10, 100);
+    if (typeof data.helmetHud === 'boolean') s.helmetHud = data.helmetHud ? 'green' : 'off';
+    const HUD_COLORS = ['off', 'green', 'red', 'yellow', 'white'];
+    if (!HUD_COLORS.includes(s.helmetHud)) s.helmetHud = 'off';
     s.fovI = clamp(Math.trunc(s.fovI), 0, 3);
     if (s.faction !== "lib" && s.faction !== "dom") s.faction = "lib";
     s.mode = clamp(Math.trunc(s.mode), 0, 2);

@@ -4,6 +4,7 @@
 // Drawn on the 2D HUD canvas in a virtual screen 360 px high (as xwing's), scaled to the window.
 import { FAC, MISSIONS, MODES, TORP } from './data.js';
 import { G, ZMAX, alive, aimPoint, floorBase, genAlive, isFoe, leadPoint, scene, sim, zOf } from './sim.js';
+import { SETTINGS } from '../storage.js';
 import { clamp, dist, mulberry, wrap } from './util.js';
 
 export const VH = 360;
@@ -238,6 +239,57 @@ export function drawCockpitHUD(context, cam, cssW, cssH) {
     }
   }
   drawHUD();
+  drawHelmetHUD();
+  ctx.restore();
+}
+
+function drawHelmetHUD() {
+  const mode = SETTINGS.helmetHud || 'off';
+  if (mode === 'off') return;
+  const p = sim.player;
+  if (!p || !p.alive) return;
+  const palettes = {
+    green: { main: '#7dff3a', dim: 'rgba(125,255,58,0.45)', box: 'rgba(125,255,58,0.8)' },
+    red: { main: '#ff4a3a', dim: 'rgba(255,74,58,0.45)', box: 'rgba(255,74,58,0.8)' },
+    yellow: { main: '#ffd23a', dim: 'rgba(255,210,58,0.45)', box: 'rgba(255,210,58,0.8)' },
+    white: { main: '#f5f8ff', dim: 'rgba(245,248,255,0.45)', box: 'rgba(245,248,255,0.8)' },
+  };
+  const pal = palettes[mode] || palettes.green;
+  const cx = W / 2, cy = (H - PANEL_H) / 2;
+  ctx.save();
+  ctx.strokeStyle = pal.main; ctx.fillStyle = pal.main; ctx.lineWidth = 1;
+  // horizon line
+  const pitch = (p.pitch || 0) * 57.2958;
+  const roll = p.roll || 0;
+  const dy = clamp(pitch * 1.2, -80, 80);
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-roll);
+  ctx.globalAlpha = 0.6;
+  ctx.beginPath(); ctx.moveTo(-90, dy); ctx.lineTo(-20, dy); ctx.moveTo(20, dy); ctx.lineTo(90, dy); ctx.stroke();
+  for (let m = -30; m <= 30; m += 10) {
+    if (m === 0) continue;
+    const yy = dy - m * 1.2;
+    const w = m % 20 === 0 ? 24 : 14;
+    ctx.beginPath(); ctx.moveTo(-w, yy); ctx.lineTo(w, yy); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+  // reticle
+  ctx.beginPath(); ctx.arc(cx, cy, 12, 0, 6.283); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - 22, cy); ctx.lineTo(cx - 14, cy); ctx.moveTo(cx + 14, cy); ctx.lineTo(cx + 22, cy); ctx.stroke();
+  // speed/alt/heading boxes
+  const spd = Math.round(Math.hypot(p.vx, p.vy));
+  const alt = Math.round(p.z || 0);
+  const hdg = ((Math.round((p.a * 180 / Math.PI) % 360) + 360) % 360);
+  ctx.font = '10px "DejaVu Sans Mono", "Courier New", monospace'; ctx.textBaseline = 'middle';
+  ctx.globalAlpha = 0.85;
+  ctx.strokeStyle = pal.box; ctx.strokeRect(cx - 120, cy - 12, 44, 24); ctx.strokeRect(cx + 76, cy - 12, 52, 24);
+  ctx.fillStyle = pal.main; ctx.textAlign = 'right'; ctx.fillText(String(spd), cx - 82, cy - 1);
+  ctx.textAlign = 'left'; ctx.fillText(String(alt), cx + 82, cy - 1);
+  ctx.font = '7px "DejaVu Sans Mono", "Courier New", monospace'; ctx.fillStyle = pal.dim;
+  ctx.textAlign = 'right'; ctx.fillText('SPD', cx - 82, cy + 8);
+  ctx.textAlign = 'left'; ctx.fillText('ALT', cx + 82, cy + 8);
+  ctx.textAlign = 'center'; ctx.fillStyle = pal.main; ctx.font = '10px "DejaVu Sans Mono", "Courier New", monospace';
+  ctx.fillText(String(hdg).padStart(3, '0') + '°', cx, cy - 38);
   ctx.restore();
 }
 
@@ -529,7 +581,10 @@ function panelTarget(p, x, y, w, h) {
     text(trunc(t.kind === 'cap' ? t.name : t.t.name, nc), ix, yy, hostile ? '#ffd23a' : '#7fd0ff', 1, 'left', null); yy += 7;
     pLabel(trunc(t.kind === 'cap' ? 'NAVE CAPITAL' : t.t.role, nc), ix, yy); yy += 8;
     const d = Math.round(dist(p, t) / 10), dz = Math.round((zOf(t) - p.z) / 10);
-    text(d + 'M', ix, yy, '#c8d0e0', 1, 'left', null); if (Math.abs(dz) > 2) text((dz > 0 ? '^' : 'V') + Math.abs(dz), ix + iw - 2, yy, '#8a9ab0', 1, 'right', null); yy += 8;
+    const brg = (((Math.atan2(t.x - p.x, t.y - p.y) * 180 / Math.PI - p.a * 180 / Math.PI) % 360) + 360) % 360;
+    const brgRel = ((brg + 180) % 360) - 180;
+    const brgTxt = (brgRel >= 0 ? 'D' : 'I') + Math.abs(Math.round(brgRel)) + '°';
+    text(d + 'M ' + brgTxt, ix, yy, '#c8d0e0', 1, 'left', null); if (Math.abs(dz) > 2) text((dz > 0 ? '^' : 'V') + Math.abs(dz), ix + iw - 2, yy, '#8a9ab0', 1, 'right', null); yy += 8;
     if (t.kind === 'ship') {
       pLabel('ES', ix, yy); if (t.t.shield) segBar(ix + 10, yy + 1, iw - 12, t.shield / t.t.shield, '#5ab0ff'); else pLabel('--', ix + 10, yy, '#2a3a4a'); yy += 7;
       pLabel('CA', ix, yy); segBar(ix + 10, yy + 1, iw - 12, t.hull / t.maxHull, lvlCol(t.hull / t.maxHull)); yy += 8;
@@ -558,6 +613,10 @@ function panelMission(x, y, w, h, F) {
   text(Math.floor(tt / 60) + ':' + String(tt % 60).padStart(2, '0'), x + w - 3, y + 2, '#8a9ab0', 1, 'right', null);
   let yy = y + 10;
   for (const o of G.objs) { if (!o || yy > y + h - 16) continue; text(trunc(o, nO), x + 3, yy, '#c8d0e0', 1, 'left', null); yy += 7; }
+  if (G.proxWarn) {
+    const wc = (G.t * 6 | 0) % 2 ? '#ff4a3a' : '#ffd23a';
+    text(trunc(G.proxWarn, nO), x + 3, y + h - 14, wc, 1, 'left', null);
+  }
   // fuerzas: un piloto por cuadradito
   const a = alive(0).length, e = alive(1).length, bx = x + 3, by = y + h - 6;
   for (let i = 0; i < Math.min(a, 12); i++) R(bx + i * 4, by, 3, 3, '#5aa8ff');

@@ -974,6 +974,23 @@ function updateGame(dt) {
     const tx = f.x + f.vx * 0.25 + Math.cos(f.a) * 350, ty = f.y + f.vy * 0.25 + Math.sin(f.a) * 350;
     G.cam.x = lerp(G.cam.x, tx, clamp(dt * 6, 0, 1)); G.cam.y = lerp(G.cam.y, ty, clamp(dt * 6, 0, 1));
   }
+  // collision/proximity warning for telemetry panel
+  G.proxWarn = null;
+  if (player && player.alive) {
+    const scn = scene();
+    if (scn.floor != null) {
+      const h = floorAt(player.x, player.y);
+      const agl = player.z - h;
+      const tti = player.vz < -1 ? agl / Math.max(1, -player.vz) : 999;
+      if (agl < 140 || tti < 2.5) G.proxWarn = agl < 60 || tti < 1.2 ? 'SUELO' : 'ALTITUD BAJA';
+    }
+    if (!G.proxWarn) {
+      for (const r of rocks) { const d = Math.hypot(r.x - player.x, r.y - player.y, r.z - player.z) - r.r; if (d < 140) { G.proxWarn = 'ASTEROIDE'; break; } }
+    }
+    if (!G.proxWarn) {
+      for (const e of ents) { if (!e.alive || e.kind !== 'cap') continue; const d = Math.hypot(e.x - player.x, e.y - player.y) - (e.R || 200); if (d < 180 && Math.abs((e.z || 0) - player.z) < 220) { G.proxWarn = 'COLISIÓN'; break; } }
+    }
+  }
   // intensidad para la música
   let n = 0; if (player) for (const e of ents) if (e.alive && e.side === 1 && dist(e, player) < 900) n++;
   G.inten = lerp(G.inten, clamp(n / 4, 0, 1), dt);

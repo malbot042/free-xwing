@@ -118,13 +118,20 @@ class Game {
       case 'play':
         if (k === 'escape' || k === 'p') { G.state = 'pause'; G.pauseSel = 0; engineOff(); }
         else if (k === 'c' || k === 'v') {
-          const mode = k === 'c' ? 'target' : 'front';
-          G.camMode = G.camMode === mode ? 'chase' : mode;
+          const order = ['chase', 'target', 'front'];
+          G.camMode = order[(order.indexOf(G.camMode) + 1) % order.length];
           CAM.ok = false;
           this.toast(G.camMode === 'target' ? 'VISTA OBJETIVO' : G.camMode === 'front' ? 'VISTA FRONTAL' : 'VISTA DE PERSEGUICIÓN');
         }
         else if (k === 'z') { SETTINGS.fovI = (SETTINGS.fovI + 1) % CK.fovs.length; SETTINGS.save(); this.toast('CAMPO DE VISIÓN ' + Math.round(CK.fovs[SETTINGS.fovI] * 57.3) + ' GRADOS'); }
         else if (k === 'n') { toggleMute(); this.toast(AU.on ? 'SONIDO ACTIVADO' : 'SONIDO DESACTIVADO'); }
+        else if (k === 'h') {
+          const modes = ['off', 'green', 'red', 'yellow', 'white'];
+          const names = { off: 'APAGADO', green: 'VERDE', red: 'ROJO', yellow: 'AMARILLO', white: 'BLANCO' };
+          SETTINGS.helmetHud = modes[(modes.indexOf(SETTINGS.helmetHud) + 1) % modes.length];
+          SETTINGS.save();
+          this.toast('HUD CASCO: ' + names[SETTINGS.helmetHud]);
+        }
         break;
     }
   }

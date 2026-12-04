@@ -36,7 +36,7 @@ export class Settings {
     this.difficulty = "normal";
     this.engine = 40; // 0..100: engine loudness, on top of the volume
     this.music = 60; // 0..100
-    this.fovI = 1; // field of view: index into the camera's list
+    this.fovI = 3; // field of view fixed to widest (aircraft always visible)
     this.mouse = true; // steer with the mouse too
     this.mouseInvert = false; // mouse up dives
     this.keySens = 50; // 10..100: arrow keys sensitivity (50 = normal, 100 turns like the mouse in xwing)

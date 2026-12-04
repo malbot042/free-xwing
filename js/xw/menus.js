@@ -63,7 +63,7 @@ const CONTROLS = () => [
   ['M / F', 'TORPEDO'], ['MAYÚS', 'TURBO'],
   ['R TAB Y', 'BLANCO: MORRO · SIG. · ATACA'], ['1 2 3', 'ESCUADRA: ATACAR · CUBRIR · LIBRE'],
   ['Z · N', 'VISIÓN · SONIDO'], ['P / ESC', 'PAUSA'],
-  ['RATÓN', 'APUNTA Y LA NAVE LE SIGUE · CLIC LÁSER/TORPEDO'], ['C / V', 'VISTA OBJETIVO / FRONTAL'],
+  ['RATÓN', 'APUNTA Y LA NAVE LE SIGUE · CLIC LÁSER/TORPEDO'], ['V', 'CAMBIAR VISTA'],
 ];
 function controlsBox(y) {
   box(30, y, UW - 60, 92);

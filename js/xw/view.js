@@ -117,7 +117,7 @@ export function applyCamera(cam, width, fovI, shake = 0) {
   cam.pitch = CAM.vp;
   const chase = !G.camMode || G.camMode === 'chase';
   cam.roll = CAM.r + (chase && p && p.alive ? (p.bank || 0) * 0.2 : 0);
-  const fov = CK.fovs[clamp(fovI | 0, 0, CK.fovs.length - 1)];
+  const fov = CK.fovs[CK.fovs.length - 1];
   cam.focal = cam.baseFocal = width / 2 / Math.tan(fov / 2);
   cam.prepare();
 }

@@ -171,8 +171,7 @@ function ckHUD() {
   const cpn = Math.cos(p.pitch), nq = ckPt(p.x + Math.cos(p.a) * cpn * 900, p.y + Math.sin(p.a) * cpn * 900, p.z + Math.sin(p.pitch) * 900);
   // enemies
   for (const e of sim.ents) if (e.alive && e.kind === 'ship' && e.side === 1 && e !== p.target) { const q = ckPt(e.x, e.y, e.z); if (ckOnScreen(q) && q.f < 2500) drawBrackets(q.x, q.y, Math.max(5, e.t.r * 1.6 * q.s), 'rgba(255,74,58,0.55)'); }
-  // objectives
-  for (const w of G.waypts) { if (w.ent && w.ent === p.target) continue; const z = w.z != null ? w.z : 0, q = ckPt(w.x, w.y, z); if (ckOnScreen(q)) ckMarker(q, w.col, w.label, w.x, w.y); else ckEdge(w.x, w.y, z, w.col, w.label); }
+  // objectives: shown in radar/map panel (no off-panel arrows/markers)
   // target
   const t = p.target;
   if (t && t.alive) {
@@ -184,7 +183,7 @@ function ckHUD() {
       if (p.lock > 0 && !p.locked) { ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(q.x, q.y, r + 6, -Math.PI / 2, -Math.PI / 2 + p.lock * 6.283); ctx.stroke(); }
       text((p.locked ? 'BLOCADO ' : '') + Math.round(dist(p, t) / 10) + 'M' + (Math.abs(dz) > 2 ? (dz > 0 ? ' ^' : ' V') + Math.abs(dz) : ''), q.x, q.y + r + 4, col, 1, 'center');
       if (t.kind === 'ship') { const lp = leadPoint(p, t, p.t.gun.spd), lq = ckPt(lp.x, lp.y, tz + (t.vz || 0) * lp.d / p.t.gun.spd); if (lq) { ctx.strokeStyle = '#ffd23a'; ctx.beginPath(); ctx.moveTo(lq.x, lq.y - 3); ctx.lineTo(lq.x + 3, lq.y); ctx.lineTo(lq.x, lq.y + 3); ctx.lineTo(lq.x - 3, lq.y); ctx.closePath(); ctx.stroke(); } }
-    } else ckEdge(t.x, t.y, tz, col, 'BLANCO');
+    }
   }
   // gunsight on the nose: red when the cannons are aiming at the target by themselves
   if (nq) {
@@ -197,9 +196,6 @@ function ckHUD() {
   // threats: incoming missile, being locked, and who marks you
   const T = G.threat, wy = 44, blink = (G.t * 6 | 0) % 2;
   if (T && T.missile) {
-    const m = T.missile, q = ckPt(m.x, m.y, m.z);
-    if (ckOnScreen(q)) { ctx.strokeStyle = '#ff4a3a'; const r = 7; ctx.beginPath(); ctx.moveTo(q.x, q.y - r); ctx.lineTo(q.x + r, q.y); ctx.lineTo(q.x, q.y + r); ctx.lineTo(q.x - r, q.y); ctx.closePath(); ctx.stroke(); text('MISIL', q.x, q.y - r - 8, '#ff4a3a', 1, 'center'); }
-    else ckEdge(m.x, m.y, m.z, '#ff4a3a', 'MISIL');
     text('¡MISIL! ' + Math.round(T.md / 10) + 'M · VIRA O TONEL (Q/E)', cx, wy, blink ? '#ff4a3a' : '#ffd23a', 1, 'center');
   } else if (T && T.locked) text('¡TE HAN BLOCADO! ' + trunc(T.locked.t.name, 16), cx, wy, blink ? '#ff4a3a' : '#802020', 1, 'center');
   else if (T && T.locking) text('TE ESTÁN BLOCANDO: ' + trunc(T.locking.t.name, 16), cx, wy, '#ffd23a', 1, 'center');
@@ -333,6 +329,17 @@ function drawMinimap(x0, y0, S, inPanel) {
   }
   ctx.restore();
   if (sim.player && sim.player.alive) { ctx.save(); ctx.translate(mx(sim.player.x), my(sim.player.y)); ctx.rotate(sim.player.a); P([[3, 0], [-2, -2], [-2, 2]], '#ffffff'); ctx.restore(); }
+  // edge indicators (telemetry/map only)
+  const edge = (wx, wy, col) => {
+    const x = mx(wx), y = my(wy); if (inb(x, y)) return;
+    const cxm = x0 + S / 2, cym = y0 + S / 2, dx = x - cxm, dy = y - cym;
+    const len = Math.hypot(dx, dy) || 1, tx = dx / len, ty = dy / len;
+    const t = Math.min(tx > 0 ? (x0 + S - 4 - cxm) / tx : tx < 0 ? (x0 + 4 - cxm) / tx : Infinity, ty > 0 ? (y0 + S - 4 - cym) / ty : ty < 0 ? (y0 + 4 - cym) / ty : Infinity);
+    const ex = cxm + tx * t, ey = cym + ty * t, a = Math.atan2(tx, -ty);
+    ctx.save(); ctx.translate(ex, ey); ctx.rotate(a); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(-2.5, 2.5); ctx.lineTo(2.5, 2.5); ctx.closePath(); ctx.fill(); ctx.restore();
+  };
+  for (const w of G.waypts) if (!w.ent) edge(w.x, w.y, w.col);
+  if (sim.player && sim.player.target && sim.player.target.alive) edge(sim.player.target.x, sim.player.target.y, '#ffd23a');
   text('N', x0 + S / 2, y0 + 2, '#5a7aa0', 1, 'center');
 }
 export function drawHUD() {
